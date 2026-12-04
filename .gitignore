@@ -1,0 +1,7 @@
+# Ignora os materiais brutos / provas originais na publicação pública
+Programação 1/
+site-publicar.zip
+Thumbs.db
+.DS_Store
+desktop.ini
+node_modules/

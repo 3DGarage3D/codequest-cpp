@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeQuest C/C++ — Estruturas e Lógica na Prática</title>
+  <meta name="description" content="Aprenda C/C++ Base de forma visual, objetiva e gamificada: operadores, if/else, laços while/do-while/for, funções, vetores, matrizes, structs e arquivos com simuladores de memória e jogos!" />
+  <meta name="theme-color" content="#0b1020" />
+
+  <!-- Open Graph / WhatsApp / Discord / Telegram -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:title" content="CodeQuest C/C++ — Aprenda Estruturas e Lógica Jogando 🚀" />
+  <meta property="og:description" content="8 Mundos interativos com simuladores visuais de memória RAM, missões de código, listas resolvidas, simulado de prova e Arcade de Matrizes!" />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- CANVAS LEVE PARA CONFETES DE CONQUISTA -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- TOPBAR GAMIFICADA -->
+  <header class="topbar">
+    <div class="topbar-brand" id="btnHomeLogo" title="Voltar ao Mapa da Jornada">
+      <div class="brand-logo">
+        <span class="logo-braces">{C}</span>
+      </div>
+      <div class="brand-text">
+        <h1>CodeQuest <span class="accent-badge">C / C++ Base</span></h1>
+        <p>Do Básico às Estruturas • Visual &amp; Gamificado</p>
+      </div>
+    </div>
+
+    <div class="topbar-stats">
+      <div class="stat-pill rank-pill" id="rankBadge" title="Clique para ver seu Cartão de Jogador">
+        <span class="stat-icon">🛡️</span>
+        <div>
+          <small id="playerNameSmall">Patente</small>
+          <strong id="playerRank">Iniciante</strong>
+        </div>
+      </div>
+
+      <div class="stat-pill xp-pill" title="Pontos de Experiência acumulados">
+        <span class="stat-icon">⚡</span>
+        <div class="xp-bar-wrap">
+          <div class="xp-bar-labels">
+            <strong id="playerXP">0 XP</strong>
+            <small id="xpNextLabel">Próx: 150 XP</small>
+          </div>
+          <div class="xp-progress-track">
+            <div class="xp-progress-fill" id="xpProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-pill streak-pill" title="Combo de acertos seguidos">
+        <span class="stat-icon">🔥</span>
+        <div>
+          <small>Combo</small>
+          <strong id="playerStreak">0</strong>
+        </div>
+      </div>
+
+      <button class="btn-ghost btn-arcade-highlight" id="btnArcadeStage" title="Jogar Jogo da Velha, 8-Puzzle e Labirinto vendo a matriz em C ao vivo!">
+        <span>🕹️ Arcade C</span>
+      </button>
+
+      <button class="btn-ghost" id="btnExamArena" title="Simulado Interativo de Prova">
+        <span>🎯 Simulado</span>
+      </button>
+
+      <button class="btn-ghost" id="btnCheatSheet" title="Cola Rápida de Sintaxe C">
+        <span>📌 Cola</span>
+      </button>
+
+      <button class="btn-ghost" id="btnBadgesModal" title="Suas Conquistas e Medalhas">
+        <span>🏆 <span id="badgeCountLabel">0/10</span></span>
+      </button>
+
+      <button class="btn-ghost btn-share-pill" id="btnShareModal" title="Compartilhar link e progresso com amigos ou turma">
+        <span>📲 Compartilhar</span>
+      </button>
+
+      <button class="btn-icon" id="btnThemeToggle" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+        ☀️
+      </button>
+    </div>
+  </header>
+
+  <!-- LAYOUT PRINCIPAL -->
+  <div class="app-shell">
+    <!-- SIDEBAR: MAPA DOS 8 MUNDOS -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <h2>Mapa da Jornada</h2>
+          <p id="overallProgressText">0% concluído</p>
+        </div>
+        <button class="btn-tiny" id="btnFreeMode" title="Destravar livremente ou seguir progressão">
+          🔓 Livre
+        </button>
+      </div>
+      <div class="overall-bar">
+        <div class="overall-bar-fill" id="overallBarFill" style="width: 0%"></div>
+      </div>
+
+      <div class="search-wrap">
+        <input type="search" id="quickSearchInput" class="quick-search" placeholder="🔎 Buscar estrutura (ex: switch, matriz, fopen)..." />
+      </div>
+
+      <nav class="world-nav" id="worldNav">
+        <!-- Preenchido dinamicamente por app.js -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-subtle" id="btnResetProgress" title="Zerar progresso salvo">
+          ↺ Reiniciar Progresso
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA CENTRAL DE CONTEÚDO -->
+    <main class="main-stage" id="mainStage">
+      <!-- Renderizado dinamicamente: Mapa, Mundo, Arcade C ou Simulado -->
+    </main>
+  </div>
+
+  <!-- MODAL: COLA RÁPIDA DE SINTAXE (CHEAT SHEET) -->
+  <div class="modal-backdrop hidden" id="cheatSheetModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div>
+          <h2>📌 Cola Rápida — Padrão das Apostilas e Provas (<code>stdio.h</code>)</h2>
+          <p>Consulta instantânea de tipos, formatadores, operadores e esqueletos de código</p>
+        </div>
+        <button class="btn-close-modal" data-close="cheatSheetModal">✕</button>
+      </div>
+      <div class="modal-body" id="cheatSheetBody">
+        <div class="cheat-grid">
+          <div class="cheat-box">
+            <h3>1. Esqueleto Base de Todo Programa</h3>
+            <pre class="code-block"><code>#include &lt;stdio.h&gt;
+
+int main() {
+    // 1. Declaração de variáveis
+    int numero;
+
+    // 2. Entrada de dados
+    printf("Digite um valor: ");
+    scanf("%d", &amp;numero);
+
+    // 3. Processamento e Saída
+    printf("Dobro = %d\n", numero * 2);
+
+    return 0;
+}</code></pre>
+          </div>
+
+          <div class="cheat-box">
+            <h3>2. Tipos &amp; Formatadores (<code>printf</code> / <code>scanf</code>)</h3>
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>Tipo</th>
+                  <th>O que guarda</th>
+                  <th>Formato</th>
+                  <th>Exemplo <code>scanf</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>int</code></td>
+                  <td>Inteiros (<code>-5</code>, <code>0</code>, <code>42</code>)</td>
+                  <td><code>%d</code></td>
+                  <td><code>scanf("%d", &amp;x);</code></td>
+                </tr>
+                <tr>
+                  <td><code>float</code></td>
+                  <td>Reais/decimais (<code>3.75</code>)</td>
+                  <td><code>%f</code> / <code>%.2f</code></td>
+                  <td><code>scanf("%f", &amp;nota);</code></td>
+                </tr>
+                <tr>
+                  <td><code>double</code></td>
+                  <td>Reais dupla precisão</td>
+                  <td><code>%lf</code></td>
+                  <td><code>scanf("%lf", &amp;val);</code></td>
+                </tr>
+                <tr>
+                  <td><code>char</code></td>
+                  <td>1 caractere (<code>'A'</code>, <code>'s'</code>)</td>
+                  <td><code>%c</code></td>
+                  <td><code>scanf(" %c", &amp;op);</code></td>
+                </tr>
+                <tr>
+                  <td><code>char s[30]</code></td>
+                  <td>Texto / palavra (string)</td>
+                  <td><code>%s</code></td>
+                  <td><code>scanf("%s", nome);</code> <em>(sem &amp;)</em></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="cheat-box">
+            <h3>3. Hierarquia de Operadores (Prioridade)</h3>
+            <ol class="priority-list">
+              <li><strong>1º Parênteses e Negação:</strong> <code>( )</code> e <code>!</code></li>
+              <li><strong>2º Funções e Relacionais:</strong> <code>func()</code> e <code>&gt;  &gt;=  &lt;  &lt;=</code></li>
+              <li><strong>3º Incremento e Igualdade:</strong> <code>++  --</code> e <code>==  !=</code></li>
+              <li><strong>4º Menos Unitário e E Lógico:</strong> <code>-x</code> e <code>&amp;&amp;</code></li>
+              <li><strong>5º Mult., Div., Resto e OU Lógico:</strong> <code>*  /  %</code> e <code>||</code></li>
+              <li><strong>6º Soma e Subtração:</strong> <code>+  -</code> (por último atribuição <code>=</code>)</li>
+            </ol>
+          </div>
+
+          <div class="cheat-box">
+            <h3>4. 6 Regras de Ouro para Não Errar na Prova</h3>
+            <ul class="golden-rules">
+              <li>⚠️ <strong>Não esqueça o <code>&amp;</code> no <code>scanf</code></strong> para variáveis comuns (<code>&amp;num</code>, <code>&amp;vet[i]</code>, <code>&amp;mat[i][j]</code>).</li>
+              <li>⚠️ <strong><code>=</code> atribui, <code>==</code> compara!</strong> Dentro de <code>if (a == 10)</code> sempre use dois iguais.</li>
+              <li>⚠️ <strong>Divisão de dois <code>int</code> corta os decimais:</strong> <code>15 / 4</code> resulta em <code>3</code>. Use <code>(float)15 / 4</code> para obter <code>3.75</code>.</li>
+              <li>⚠️ <strong><code>do...while</code> tem ponto e vírgula no fim:</strong> <code>do { ... } while (op != 0);</code></li>
+              <li>⚠️ <strong>Todo vetor/matriz começa no índice <code>0</code>:</strong> <code>int v[10]</code> vai de <code>v[0]</code> até <code>v[9]</code>.</li>
+              <li>⚠️ <strong>Abriu arquivo com <code>fopen</code>?</strong> Sempre teste <code>if (arq == NULL)</code> e feche com <code>fclose(arq);</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONQUISTAS / MEDALHAS -->
+  <div class="modal-backdrop hidden" id="badgesModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>🏆 Sala de Troféus e Conquistas</h2>
+          <p>Desbloqueie medalhas dominando simuladores, missões de código, jogos e listas de exercícios</p>
+        </div>
+        <button class="btn-close-modal" data-close="badgesModal">✕</button>
+      </div>
+      <div class="modal-body" id="badgesModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERFIL & COMPARTILHAMENTO ONLINE -->
+  <div class="modal-backdrop hidden" id="shareModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>📲 Cartão do Estudante &amp; Compartilhamento</h2>
+          <p>Personalize seu nome e compartilhe o site ou sua evolução com colegas no WhatsApp/Discord</p>
+        </div>
+        <button class="btn-close-modal" data-close="shareModal">✕</button>
+      </div>
+      <div class="modal-body" id="shareModalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST DE RECOMPENSA XP / CONQUISTA -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- SCRIPTS -->
+  <script src="js/worlds-1-4.js"></script>
+  <script src="js/worlds-5-8.js"></script>
+  <script src="js/exercises.js"></script>
+  <script src="js/simulators.js"></script>
+  <script src="js/arcade.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
