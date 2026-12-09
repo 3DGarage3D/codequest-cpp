@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyQuest — Geometria Analítica &amp; Provas Gamificadas</title>
+  <meta name="description" content="Plataforma universal gamificada para estudar provas antigas passo a passo, flashcards, treino infinito, simulado inédito e gráficos 3D!" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="StudyQuest — Geometria Analítica (Prova II) &amp; Estudo Gamificado 🚀" />
+  <meta property="og:description" content="Formulário completo, flashcards, todas as questões da Prova II resolvidas passo a passo, treino infinito sem calculadora científica, prova nova e gráfico 3D!" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="brand" title="Voltar ao Plano de Estudo">
+      <div class="brand-logo" id="subjectIcon">📐</div>
+      <div>
+        <h1 id="subjectTitle">Geometria Analítica — Prova II</h1>
+        <p id="subjectSub">StudyQuest • Revisão Visual &amp; Gamificada</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <select id="subjectSelect" class="input" style="display:none; min-width:190px; padding:6px 10px; font-size:.82rem"></select>
+
+      <div class="pill">
+        <span>🛡️</span>
+        <div><small>Patente</small><b id="rankName">Calouro</b></div>
+      </div>
+
+      <div class="pill">
+        <span>⚡</span>
+        <div>
+          <div class="spread" style="gap:8px"><b id="xpText">0 XP</b></div>
+          <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="pill" title="Acertos seguidos">
+        <span>🔥</span>
+        <div><small>Combo</small><b id="streakText">0</b></div>
+      </div>
+
+      <a href="../" class="btn small" style="text-decoration:none">💻 Ir p/ C/C++</a>
+      <button class="btn small" id="resetBtn" title="Zerar progresso desta matéria">↺</button>
+      <button class="btn-icon" id="themeBtn" title="Alternar tema claro/escuro">☀️</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <main class="stage" id="stage"></main>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="js/engine.js"></script>
+  <script src="subjects/geometria-analitica.js"></script>
+</body>
+</html>
