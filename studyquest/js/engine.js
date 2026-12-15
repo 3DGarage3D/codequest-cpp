@@ -134,7 +134,7 @@ window.SQ = (function () {
     let s = String(raw).trim().toLowerCase()
       .replace(/−/g, "-").replace(/×/g, "*").replace(/·/g, "*").replace(/\s+/g, "")
       .replace(/raiz/g, "√").replace(/sqrt/g, "√")
-      .replace(/u\.?[av]\.?$/g, "");
+      .replace(/graus|°|u\.?[avc]\.?$/g, "");
     if (!s) return NaN;
     s = s.replace(/,/g, ".");
     // √(expr) -> Math.sqrt(expr) e √num -> Math.sqrt(num), sem engolir ')' externo!
@@ -199,6 +199,10 @@ window.SQ = (function () {
     if (answer.type === "text") {
       const norm = s => String(s).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       return { ok: answer.values.some(v => norm(v) === norm(raw)), parsed: true };
+    }
+    if (answer.type === "choice") {
+      if (raw === "" || raw === null || raw === undefined) return { ok: false, parsed: false };
+      return { ok: Number(raw) === Number(answer.correct), parsed: true };
     }
     return { ok: false, parsed: false };
   }
@@ -335,7 +339,20 @@ window.SQ = (function () {
     const prog = examProgress();
     const flashTotal = subject.flashcards.length;
     const flashKnown = Object.keys(state.flashKnown).filter(k => state.flashKnown[k]).length;
-    stage.innerHTML = `
+    const switcherHtml = subjects.length > 1 ? `
+      <div class="card" style="padding:14px 18px; margin-bottom:16px">
+        <div class="spread">
+          <span class="muted" style="font-size:.85rem"><b>📚 Módulos disponíveis:</b> clique para alternar de prova/conteúdo</span>
+          <div class="row">
+            ${subjects.map(s => `
+              <button class="btn small ${s.id === subject.id ? "primary" : ""}" data-sub="${s.id}">
+                ${s.icon} ${s.title}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      </div>` : "";
+    stage.innerHTML = switcherHtml + `
       <section class="hero">
         <div>
           <span class="chip amber">${subject.exam.badge || "Revisão para a prova"}</span>
@@ -393,6 +410,9 @@ window.SQ = (function () {
       </div>` : ""}
     `;
     stage.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+    stage.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => {
+      location.search = "?materia=" + b.dataset.sub;
+    }));
   }
 
   // ---------- FORMULÁRIO ----------
@@ -480,7 +500,15 @@ window.SQ = (function () {
         ${opts.xp ? `<span class="chip ${solved ? "green" : "amber"}">${solved ? "✓ resolvido" : "+" + opts.xp + " XP"}</span>` : ""}
       </div>
       ${item.note ? `<div class="callout warn" style="margin:10px 0 0">${item.note}</div>` : ""}
-      ${item.answer ? `
+      ${item.answer && item.answer.type === "choice" ? `
+        <div class="grid" style="margin-top:12px; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px">
+          ${item.answer.options.map((op, oi) => `<button class="btn" style="text-align:left" data-choice="${oi}">${op}</button>`).join("")}
+        </div>
+        <div class="row" style="margin-top:10px">
+          ${item.hints && item.hints.length ? `<button class="btn small" data-a="hint">💡 Dica</button>` : ""}
+          <button class="btn small" data-a="step">👣 Próximo passo</button>
+          <button class="btn small" data-a="all">📖 Resolução completa</button>
+        </div>` : item.answer ? `
         <div class="row" style="margin-top:12px">
           <input class="input" placeholder="${item.answerHint || "Sua resposta"}" />
           <button class="btn primary" data-a="check">Conferir</button>
@@ -521,6 +549,19 @@ window.SQ = (function () {
       if (chip) { chip.className = "chip green"; chip.textContent = "✓ resolvido"; }
       if (opts.onSolved) opts.onSolved(usedHelp, label);
     };
+
+    wrap.querySelectorAll("[data-choice]").forEach(cBtn => cBtn.addEventListener("click", () => {
+      const res = checkAnswer(item.answer, cBtn.dataset.choice);
+      streak(res.ok);
+      wrap.querySelectorAll("[data-choice]").forEach(b => b.classList.remove("primary", "success"));
+      if (res.ok) {
+        cBtn.classList.add("success");
+        fb.innerHTML = `<div class="feedback ok">🎉 Correto!${usedHelp ? " (com ajuda)" : " Sem ajuda!"}</div>`;
+        markSolved();
+      } else {
+        fb.innerHTML = `<div class="feedback err">❌ Não é essa opção. Veja uma dica ou o próximo passo!</div>`;
+      }
+    }));
 
     wrap.querySelectorAll("[data-a]").forEach(btn => btn.addEventListener("click", () => {
       const a = btn.dataset.a;
@@ -676,13 +717,25 @@ window.SQ = (function () {
       questions.forEach((q, i) => {
         const el = document.createElement("div");
         el.className = "card";
+        const controlHtml = q.answer && q.answer.type === "choice"
+          ? `<input type="hidden" class="sim-ans" data-i="${i}" value="" />
+             <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px">
+               ${q.answer.options.map((op, oi) => `<button class="btn sim-choice" style="text-align:left" data-oi="${oi}">${op}</button>`).join("")}
+             </div>`
+          : `<input class="input sim-ans" data-i="${i}" placeholder="${q.answerHint || "Sua resposta"}" />`;
         el.innerHTML = `
           <div class="spread"><b>Questão ${i + 1}</b><span class="chip amber">${q.points} pt</span></div>
           <div style="margin:8px 0">${q.promptHtml}</div>
-          <input class="input" data-i="${i}" placeholder="${q.answerHint || "Sua resposta"}" />
+          ${controlHtml}
           <div class="fb"></div>
           <div class="steps"></div>
         `;
+        el.querySelectorAll(".sim-choice").forEach(cb => cb.addEventListener("click", () => {
+          if (finished) return;
+          el.querySelector(".sim-ans").value = cb.dataset.oi;
+          el.querySelectorAll(".sim-choice").forEach(x => x.classList.remove("primary"));
+          cb.classList.add("primary");
+        }));
         box.appendChild(el);
       });
       stage.querySelector("#finish").addEventListener("click", finish);
@@ -696,9 +749,10 @@ window.SQ = (function () {
       stage.querySelectorAll("#simQs .card").forEach((card, i) => {
         const q = questions[i];
         total += q.points;
-        const input = card.querySelector("input");
+        const input = card.querySelector(".sim-ans");
         const res = checkAnswer(q.answer, input.value);
         input.disabled = true;
+        card.querySelectorAll(".sim-choice").forEach(cb => { cb.disabled = true; });
         if (res.ok) { got += q.points; input.className = "input ok"; }
         else input.className = "input err";
         card.querySelector(".fb").innerHTML = res.ok
