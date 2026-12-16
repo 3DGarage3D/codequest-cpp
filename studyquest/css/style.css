@@ -232,13 +232,95 @@ code, .mono { font-family: "Cascadia Code", Consolas, monospace; }
 .flash-face h3 { font-size: 1.3rem; margin: 8px 0; }
 
 /* ---------- LAB ---------- */
-.lab-split { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; }
+.lab-split, .lab-wrap { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; }
 .vec-inputs { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; }
 canvas.plot3d {
   width: 100%; height: 440px; background: #070b16; border-radius: var(--r-md);
   border: 1px solid var(--border-strong); touch-action: none; cursor: grab;
 }
+canvas.plot {
+  width: 100%; height: auto; background: #070b16; border-radius: var(--r-md);
+  border: 1px solid var(--border-strong); display: block;
+}
 textarea.input { width: 100%; min-height: 150px; resize: vertical; }
+
+/* ---------- HP PRIME GUIDE & SOLVER ---------- */
+.hp-panel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--elevated);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--cyan);
+  border-radius: var(--r-md);
+  display: grid;
+  gap: 10px;
+  animation: fadeIn .2s ease;
+}
+.hp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hp-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+.hp-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.hp-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.85);
+}
+.hp-kbd.shift { background: #78350f; color: #fde68a; border-color: rgba(245, 158, 11, 0.7); }
+.hp-kbd.alpha { background: #0c4a6e; color: #bae6fd; border-color: rgba(56, 189, 248, 0.65); }
+.hp-kbd.enter { background: #312e81; color: #e0e7ff; border-color: rgba(129, 140, 248, 0.7); }
+.hp-kbd.app { background: #064e3b; color: #a7f3d0; border-color: rgba(16, 185, 129, 0.65); }
+.hp-screen {
+  background: #070d1a;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 0.88rem;
+  display: grid;
+  gap: 6px;
+}
+.hp-in {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #7dd3fc;
+  word-break: break-word;
+}
+.hp-out {
+  color: #34d399;
+  text-align: right;
+  font-weight: 700;
+  border-top: 1px dashed rgba(148, 163, 184, 0.22);
+  padding-top: 5px;
+}
 
 /* ---------- TOAST ---------- */
 .toasts { position: fixed; right: 20px; bottom: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
@@ -255,7 +337,7 @@ table.plan th { color: var(--text-2); }
 .timer { font-family: "Cascadia Code", monospace; font-size: 1.3rem; font-weight: 800; color: var(--amber); }
 
 @media (max-width: 860px) {
-  .lab-split { grid-template-columns: 1fr; }
+  .lab-split, .lab-wrap { grid-template-columns: 1fr; }
   .stage { padding: 18px 14px 60px; }
   .tabs { top: 0; position: relative; }
   .topbar { position: relative; }

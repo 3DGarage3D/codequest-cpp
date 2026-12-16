@@ -351,6 +351,7 @@ window.SQ = (function () {
     { id: "formulas", label: "📐 Formulário" },
     { id: "flash", label: "🃏 Flashcards" },
     { id: "exam", label: "📝 Prova Antiga" },
+    { id: "hpprime", label: "🧮 HP Prime" },
     { id: "train", label: "♾️ Treino Infinito" },
     { id: "sim", label: "🎯 Prova Nova" },
     { id: "lab", label: "🔬 Laboratório" },
@@ -374,6 +375,7 @@ window.SQ = (function () {
   function renderTabs() {
     const tabs = document.getElementById("tabs");
     const available = TABS.filter(t => {
+      if (t.id === "hpprime" && !subject.hpPrimeGuide) return false;
       if (t.id === "lab" && !subject.lab) return false;
       if ((t.id === "train" || t.id === "sim") && !(subject.generators && subject.generators.length)) return false;
       return true;
@@ -387,7 +389,7 @@ window.SQ = (function () {
     renderTabs();
     const stage = document.getElementById("stage");
     stage.innerHTML = "";
-    ({ home: viewHome, formulas: viewFormulas, flash: viewFlash, exam: viewExam, train: viewTrain, sim: viewSim, lab: viewLab, creator: viewCreator })[v](stage);
+    ({ home: viewHome, formulas: viewFormulas, flash: viewFlash, exam: viewExam, hpprime: viewHpPrime, train: viewTrain, sim: viewSim, lab: viewLab, creator: viewCreator })[v](stage);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -424,6 +426,7 @@ window.SQ = (function () {
         </div>
         <div class="row" style="flex-direction:column; align-items:stretch; min-width:230px">
           <button class="btn primary" data-go="exam">📝 Refazer a Prova Antiga</button>
+          ${subject.hpPrimeGuide ? `<button class="btn" data-go="hpprime">🧮 Guia &amp; Resoluções na HP Prime</button>` : ""}
           <button class="btn" data-go="train">♾️ Treinar com questões novas</button>
           <button class="btn" data-go="sim">🎯 Fazer uma Prova Nova</button>
         </div>
@@ -550,11 +553,66 @@ window.SQ = (function () {
     draw();
   }
 
+  // ---------- COMPONENTE HP PRIME ----------
+  function escAttr(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function fmtHpKey(k) {
+    const low = k.toLowerCase();
+    const cls = low.includes("shift") ? "shift"
+      : low.includes("alpha") ? "alpha"
+      : low.includes("enter") ? "enter"
+      : /apps|toolbox|home|linear/.test(low) ? "app" : "";
+    return `<kbd class="hp-kbd ${cls}">${k}</kbd>`;
+  }
+
+  function renderHpPrimeBox(hp) {
+    if (!hp) return "";
+    return `
+      <div class="hp-panel">
+        <div class="hp-head">
+          <b>🧮 Resolução na HP Prime</b>
+          <span class="chip">${hp.mode || "Modo Home (Graus • Complexo a+b*i)"}</span>
+        </div>
+        ${(hp.steps || []).map((st, idx) => `
+          <div class="hp-step">
+            <div><b class="n" style="color:var(--cyan)">Etapa ${idx + 1}:</b> ${st.label}</div>
+            ${st.keys && st.keys.length ? `<div class="hp-keys"><span class="muted" style="font-size:.78rem">Teclas:</span> ${st.keys.map(fmtHpKey).join("")}</div>` : ""}
+            ${st.input || st.output ? `
+              <div class="hp-screen">
+                ${st.input ? `<div class="hp-in"><span>${st.input}</span><button type="button" class="btn small hp-copy" data-copy="${escAttr(st.input)}">📋 Copiar</button></div>` : ""}
+                ${st.output ? `<div class="hp-out">${st.output}</div>` : ""}
+              </div>` : ""}
+            ${st.note ? `<div class="muted" style="font-size:.83rem">💡 ${st.note}</div>` : ""}
+          </div>
+        `).join("")}
+        ${hp.tip ? `<div class="muted" style="font-size:.84rem"><b>Dica HP Prime:</b> ${hp.tip}</div>` : ""}
+      </div>
+    `;
+  }
+
+  function bindHpCopy(root) {
+    root.querySelectorAll(".hp-copy").forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", () => {
+        const txt = btn.dataset.copy || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => toast("📋 Expressão copiada para a HP Prime!")).catch(() => toast("📋 " + txt));
+        } else {
+          toast("📋 " + txt);
+        }
+      });
+    });
+  }
+
   // ---------- COMPONENTE DE QUESTÃO (prova antiga, treino, simulado) ----------
   function questionItem(container, item, opts) {
-    // item: { label, promptHtml, answer, answerHint, hints[], steps[], finalHtml, note }
+    // item: { label, promptHtml, answer, answerHint, hints[], steps[], finalHtml, note, hpPrime }
     const id = opts.id;
     const solved = opts.solvedFlag;
+    const hpBtn = item.hpPrime ? `<button class="btn" data-a="hpprime">🧮 Na HP Prime</button>` : "";
     const wrap = document.createElement("div");
     wrap.className = "card" + (solved ? " solved" : "");
     wrap.innerHTML = `
@@ -571,6 +629,7 @@ window.SQ = (function () {
           ${item.hints && item.hints.length ? `<button class="btn small" data-a="hint">💡 Dica</button>` : ""}
           <button class="btn small" data-a="step">👣 Próximo passo</button>
           <button class="btn small" data-a="all">📖 Resolução completa</button>
+          ${item.hpPrime ? `<button class="btn small" data-a="hpprime">🧮 Na HP Prime</button>` : ""}
         </div>` : item.answer ? `
         <div class="row" style="margin-top:12px">
           <input class="input" placeholder="${item.answerHint || "Sua resposta"}" />
@@ -579,20 +638,24 @@ window.SQ = (function () {
           ${item.hints && item.hints.length ? `<button class="btn" data-a="hint">💡 Dica</button>` : ""}
           <button class="btn" data-a="step">👣 Próximo passo</button>
           <button class="btn" data-a="all">📖 Resolução completa</button>
+          ${hpBtn}
         </div>` : `
         <div class="row" style="margin-top:12px">
           <button class="btn" data-a="step">👣 Próximo passo</button>
           <button class="btn" data-a="all">📖 Resolução completa</button>
+          ${hpBtn}
           ${opts.xp ? `<button class="btn success" data-a="selfok">✅ Fiz no papel e acertei</button>` : ""}
         </div>`}
       <div class="fb"></div>
       <div class="steps"></div>
+      <div class="hp-slot" style="display:none"></div>
     `;
     container.appendChild(wrap);
 
     const input = wrap.querySelector("input");
     const fb = wrap.querySelector(".fb");
     const stepsBox = wrap.querySelector(".steps");
+    const hpSlot = wrap.querySelector(".hp-slot");
     let shown = 0, hintIdx = 0, usedHelp = false;
     const allSteps = [...(item.steps || []), ...(item.finalHtml ? [`<div class="final-inner">✅ <b>Resposta:</b> ${item.finalHtml}</div>`] : [])];
 
@@ -640,6 +703,19 @@ window.SQ = (function () {
       const a = btn.dataset.a;
       if (a === "step") showStep();
       if (a === "all") { while (shown < allSteps.length) showStep(); }
+      if (a === "hpprime" && item.hpPrime) {
+        if (hpSlot.style.display === "none") {
+          if (!hpSlot.innerHTML) {
+            hpSlot.innerHTML = renderHpPrimeBox(item.hpPrime);
+            bindHpCopy(hpSlot);
+          }
+          hpSlot.style.display = "";
+          btn.classList.add("primary");
+        } else {
+          hpSlot.style.display = "none";
+          btn.classList.remove("primary");
+        }
+      }
       if (a === "hint") {
         usedHelp = true;
         fb.innerHTML = `<div class="feedback info">💡 ${item.hints[Math.min(hintIdx, item.hints.length - 1)]}</div>`;
@@ -707,6 +783,116 @@ window.SQ = (function () {
         });
       });
     });
+  }
+
+  // ---------- GUIA DEDICADO HP PRIME ----------
+  function viewHpPrime(stage) {
+    const g = subject.hpPrimeGuide;
+    if (!g) return;
+    const filters = g.filters || [{ id: "all", label: "Todas as Questões" }];
+    let activeFilter = filters[0].id;
+
+    const renderList = () => {
+      const f = filters.find(x => x.id === activeFilter) || filters[0];
+      const qs = (subject.exam?.questions || []).filter(q => !f.qIds || f.qIds.includes(q.id));
+      const box = stage.querySelector("#hpQuestionsList");
+      box.innerHTML = qs.map(q => `
+        <div class="card">
+          <div class="spread" style="margin-bottom:8px">
+            <h3 style="margin:0">Questão ${q.number} <span class="chip amber">${q.points}</span> ${q.topic ? `<span class="chip">${q.topic}</span>` : ""}</h3>
+          </div>
+          <div class="muted" style="font-size:.9rem; margin-bottom:10px">${q.statementHtml}</div>
+          ${q.items.map(it => `
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border)">
+              <div><b>${it.label || ""}</b> ${it.promptHtml}</div>
+              ${it.hpPrime ? renderHpPrimeBox(it.hpPrime) : `<div class="muted" style="margin-top:6px">Resolução manual disponível na aba Prova Antiga.</div>`}
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+      bindHpCopy(box);
+    };
+
+    stage.innerHTML = `
+      <div class="hero" style="padding:20px 24px">
+        <div>
+          <span class="chip amber">Calculadora Gráfica CAS</span>
+          <h2 style="margin-top:8px">🧮 ${g.title || "HP Prime — Resolução Completa de Cada Questão"}</h2>
+          <p>${g.subtitle || ""}</p>
+        </div>
+        <button class="btn primary" id="hpBackExam">📝 Ir para Prova &amp; Treinar</button>
+      </div>
+
+      ${g.setup ? `
+      <div class="card">
+        <h3>⚙️ 1. Configuração Obrigatória antes da Prova (<code>Shift</code> + <code>Home</code>)</h3>
+        <div class="grid" style="margin-top:10px">
+          ${g.setup.map(s => `
+            <div class="hp-step">
+              <b>${s.title}</b>
+              <div class="muted" style="font-size:.88rem">${s.detail}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>` : ""}
+
+      ${g.shortcuts ? `
+      <div class="card">
+        <h3>⌨️ 2. Teclas Reais da HP Prime para Circuitos Elétricos</h3>
+        <table class="plan" style="margin-top:8px">
+          <thead><tr><th>O que você quer</th><th>Teclas na HP Prime</th><th>Como usar / Exemplo</th></tr></thead>
+          <tbody>
+            ${g.shortcuts.map(sc => `
+              <tr>
+                <td><b>${sc.action}</b></td>
+                <td><div class="hp-keys">${sc.keys.map(fmtHpKey).join("")}</div></td>
+                <td class="muted">${sc.example}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>` : ""}
+
+      ${g.recipes ? `
+      <div class="card">
+        <h3>⚡ 3. Receitas Prontas por Tipo de Conta</h3>
+        <div class="grid" style="margin-top:10px">
+          ${g.recipes.map(r => `
+            <div class="hp-step">
+              <b>${r.title}</b>
+              <div class="muted" style="font-size:.86rem">${r.desc}</div>
+              <div class="hp-screen">
+                <div class="hp-in"><span>${r.expr}</span><button type="button" class="btn small hp-copy" data-copy="${escAttr(r.expr)}">📋 Copiar</button></div>
+                ${r.note ? `<div class="hp-out" style="font-size:.78rem; color:#94a3b8; font-weight:400">${r.note}</div>` : ""}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>` : ""}
+
+      <div class="card">
+        <div class="spread">
+          <div>
+            <h3 style="margin:0">📝 4. Passo a Passo na HP Prime — Todas as Questões (Q1–Q12)</h3>
+            <span class="muted">Cada questão abaixo mostra exatamente o que digitar no visor da HP Prime, as teclas e o resultado esperado.</span>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px" id="hpFilters">
+          ${filters.map(f => `<button class="btn small ${f.id === activeFilter ? "primary" : ""}" data-hf="${f.id}">${f.label}</button>`).join("")}
+        </div>
+      </div>
+
+      <div id="hpQuestionsList"></div>
+    `;
+
+    stage.querySelector("#hpBackExam").onclick = () => go("exam");
+    bindHpCopy(stage);
+    stage.querySelectorAll("[data-hf]").forEach(b => b.addEventListener("click", () => {
+      activeFilter = b.dataset.hf;
+      stage.querySelectorAll("[data-hf]").forEach(x => x.className = "btn small" + (x.dataset.hf === activeFilter ? " primary" : ""));
+      renderList();
+    }));
+    renderList();
   }
 
   // ---------- TREINO INFINITO ----------
@@ -853,6 +1039,28 @@ window.SQ = (function () {
           btn.textContent = "Ver resolução";
           btn.onclick = () => { steps.style.display = ""; btn.remove(); };
           card.querySelector(".fb").appendChild(btn);
+        }
+        if (q.hpPrime) {
+          const hpSlot = document.createElement("div");
+          hpSlot.style.display = "none";
+          card.appendChild(hpSlot);
+          const hpBtn = document.createElement("button");
+          hpBtn.className = "btn small";
+          hpBtn.textContent = "🧮 Ver na HP Prime";
+          hpBtn.onclick = () => {
+            if (hpSlot.style.display === "none") {
+              if (!hpSlot.innerHTML) {
+                hpSlot.innerHTML = renderHpPrimeBox(q.hpPrime);
+                bindHpCopy(hpSlot);
+              }
+              hpSlot.style.display = "";
+              hpBtn.classList.add("primary");
+            } else {
+              hpSlot.style.display = "none";
+              hpBtn.classList.remove("primary");
+            }
+          };
+          card.querySelector(".fb").appendChild(hpBtn);
         }
       });
       const pct = Math.round((got / total) * 100);

@@ -326,6 +326,53 @@
     ],
 
     // ========================================================================
+    // GUIA DEDICADO HP PRIME (CONFIGURAÇÃO, ATALHOS, RECEITAS E FILTROS)
+    // ========================================================================
+    hpPrimeGuide: {
+      title: "HP Prime — Guia Prático & Resolução de Cada Questão",
+      subtitle: "Teclas exatas, configurações corretas e passo a passo no visor para resolver toda a prova de Circuitos Elétricos I na HP Prime sem errar sinal ou modo.",
+      setup: [
+        {
+          title: "1. Ângulo em Graus (Degrees)",
+          detail: "Pressione <code>Shift</code> + <code>Home</code> (Settings) e garanta que <b>Angle Measure</b> esteja em <b>Degrees</b>. Se ficar em Radians, todo fasor <code>(r, ∠θ)</code> e <code>ACOS/TAN</code> sairá errado!"
+        },
+        {
+          title: "2. Trabalhe no modo Home",
+          detail: "Para cálculos numéricos com fasores, prefira a tela <b>Home</b> (tecla <code>Home</code>). Nela você alterna qualquer resultado complexo entre Polar e Retangular com 1 toque."
+        },
+        {
+          title: "3. Formato Complexo & Casas Decimais",
+          detail: "Em <b>Home Settings</b> (<code>Shift</code> + <code>Home</code>), deixe <b>Complex</b> habilitado (<code>a+b*i</code>) e <b>Number Format</b> em <code>Standard</code> ou <code>Fixed 4</code>."
+        }
+      ],
+      shortcuts: [
+        { action: "Símbolo de ângulo ∠ (entrada Polar)", keys: ["Shift", "×"], example: "Digite <code>(10, ∠30)</code> — sempre entre parênteses com vírgula!" },
+        { action: "Converter Polar ↔ Retangular", keys: ["↑ / tocar", "Shift", "×"], example: "Selecione o resultado no histórico da Home e aperte <code>Shift</code> + <code>×</code>." },
+        { action: "Unidade imaginária i (= j)", keys: ["Shift", "2"], example: "Em Circuitos escrevemos <code>j</code>, mas na HP Prime digite <code>i</code>: ex. <code>3+4*i</code>." },
+        { action: "Notação de Engenharia (m, µ, n, k)", keys: ["EEX"], example: "40 mH → <code>40E-3</code> | 100 µF → <code>100E-6</code> | 31,25 nF → <code>31.25E-9</code>." },
+        { action: "Número π", keys: ["Shift", "3"], example: "Para reatâncias: <code>2*π*60*L</code>." },
+        { action: "Conjugado İ* (para Potência Ṡ)", keys: ["Toolbox", "Math", "Complex", "CONJ"], example: "<code>(100, ∠0)*CONJ((20, ∠-53.13))</code>." },
+        { action: "Salvar em variável (Sto▶)", keys: ["Shift", "EEX"], example: "Salve <code>Z_eq</code> em <code>Z</code> ou <code>V_T</code> em <code>V</code> para não arredondar no meio!" },
+        { action: "Sistemas de Malhas / Nós", keys: ["Apps", "Linear Solver"], example: "Preencha matriz 2×2 ou 3×3 diretamente, ou na Home use <code>A^-1*B</code>." }
+      ],
+      recipes: [
+        { title: "Paralelo de R ou Impedâncias Z", desc: "Funciona para CC e para fasores complexos em CA:", expr: "(Z1^-1 + Z2^-1)^-1", note: "No teclado: digite x^-1 com a tecla x⁻¹!" },
+        { title: "Malhas 2×2 direto na Home", desc: "Resolve R·I = E sem sair da tela Home:", expr: "[[-6,4],[4,-5]]^-1*[[-2],[6]]", note: "Ou use Apps → Linear Solver (visual)." },
+        { title: "Fasor Polar (V_rms ∠ φ)", desc: "Sintaxe padrão com vírgula e parênteses:", expr: "(50, ∠0)/(3+4*i)", note: "Depois aperte Shift + × no resultado para ver 10∠-53.13!" },
+        { title: "Potência Complexa Ṡ = V̇·İ*", desc: "Nunca esqueça CONJ na corrente!", expr: "V*CONJ(I)", note: "P = parte real, Q = parte imaginária; Shift + × dá |S|∠φ." },
+        { title: "Capacitor de FP (60 Hz) em 1 linha", desc: "Resultado sai diretamente em µF:", expr: "(P*(TAN(ACOS(fp1))-TAN(ACOS(fp2)))/(2*π*60*V^2))*1E6", note: "Ex. ANEEL: fp2 = 0.92; P em Watts (ex.: 64000)." },
+        { title: "Trifásico Equilibrado (P_3φ)", desc: "Mesma fórmula para Estrela (Y) e Delta (Δ):", expr: "√(3)*VL*IL*COS(φ)", note: "Y: V_F = V_L/√3 (atrasa 30°). Δ: I_L = √3·I_F (atrasa 30°)." }
+      ],
+      filters: [
+        { id: "all", label: "📚 Todas (Q1–Q12)" },
+        { id: "cc", label: "🔌 CC & Teoremas (Q1–Q4)", qIds: ["q1", "q2", "q3", "q4"] },
+        { id: "ca", label: "〰️ CA & Lista 11a (Q5–Q7)", qIds: ["q5", "q6", "q7"] },
+        { id: "pot", label: "📊 Potência & Lista 13a (Q8–Q10)", qIds: ["q8", "q9", "q10"] },
+        { id: "tri", label: "🔺 Trifásico (Q11–Q12)", qIds: ["q11", "q12"] }
+      ]
+    },
+
+    // ========================================================================
     // 2. FLASHCARDS (20 CARTÕES DE MEMORIZAÇÃO)
     // ========================================================================
     flashcards: [
@@ -405,7 +452,25 @@
                 `Série com R₁: R<sub>eq</sub> = 4 + 4 = <b>8 Ω</b>`,
                 `Corrente total: I<sub>T</sub> = ${H.frac("E", "R<sub>eq</sub>")} = ${H.frac("36", "8")} = <b>4,5 A</b>`
               ],
-              finalHtml: "R<sub>eq</sub> = 8 Ω e I<sub>T</sub> = <b>4,5 A</b>"
+              finalHtml: "R<sub>eq</sub> = 8 Ω e I<sub>T</sub> = <b>4,5 A</b>",
+              hpPrime: {
+                mode: "Modo Home",
+                steps: [
+                  {
+                    label: "Calcular R_eq em uma única expressão usando inversos (x⁻¹)",
+                    keys: ["4", "+", "(", "12", "x⁻¹", "+", "6", "x⁻¹", ")", "x⁻¹", "ENTER"],
+                    input: "4+(12^-1+6^-1)^-1",
+                    output: "8"
+                  },
+                  {
+                    label: "Dividir a tensão E = 36 V pela resposta anterior (Ans)",
+                    keys: ["36", "÷", "Shift", "ENTER", "ENTER"],
+                    input: "36/Ans",
+                    output: "4.5"
+                  }
+                ],
+                tip: "Usar (R₂^-1 + R₃^-1)^-1 evita erro de precedência e funciona tanto para resistores em CC quanto para impedâncias em CA!"
+              }
             },
             {
               id: "b",
@@ -419,7 +484,19 @@
                 `I₃ = I<sub>T</sub> · ${H.frac("R₂", "R₂ + R₃")} = 4,5 · ${H.frac("12", "12 + 6")} = 4,5 · ${H.frac("12", "18")} = 4,5 · ${H.frac("2", "3")} = <b>3 A</b>`,
                 `Conferência rápida (LCK): I₂ = 4,5 − 3 = 1,5 A e V<sub>paralelo</sub> = 12·1,5 = 6·3 = 18 V. Bate!`
               ],
-              finalHtml: "I₃ = <b>3 A</b>"
+              finalHtml: "I₃ = <b>3 A</b>",
+              hpPrime: {
+                mode: "Modo Home",
+                steps: [
+                  {
+                    label: "Aplicar o divisor de corrente com R₂ (resistor oposto) no numerador",
+                    keys: ["4.5", "×", "12", "÷", "(", "12", "+", "6", ")", "ENTER"],
+                    input: "4.5*(12/(12+6))",
+                    output: "3"
+                  }
+                ],
+                tip: "Se I_T acabou de ser calculado no item (a), basta digitar Ans*(12/(12+6))."
+              }
             }
           ]
         },
@@ -444,7 +521,24 @@
                 `Fonte convertida: I = ${H.frac("6 V", "2 Ω")} = <b>3 A</b> em paralelo com R<sub>p</sub> = <b>2 Ω</b>`,
                 `Divisor de corrente para R<sub>L</sub> = 4 Ω: I<sub>L</sub> = 3 · ${H.frac("2", "2 + 4")} = 3 · ${H.frac("2", "6")} = <b>1 A</b>`
               ],
-              finalHtml: "Fonte convertida = 3 A (∥ 2 Ω) ⇒ I<sub>L</sub> = <b>1 A</b>"
+              finalHtml: "Fonte convertida = 3 A (∥ 2 Ω) ⇒ I<sub>L</sub> = <b>1 A</b>",
+              hpPrime: {
+                mode: "Modo Home",
+                steps: [
+                  {
+                    label: "Calcular a fonte de corrente equivalente I = E / R_s",
+                    keys: ["6", "÷", "2", "ENTER"],
+                    input: "6/2",
+                    output: "3"
+                  },
+                  {
+                    label: "Aplicar divisor de corrente para a carga R_L = 4 Ω",
+                    keys: ["Ans", "×", "(", "2", "÷", "(", "2", "+", "4", ")", ")", "ENTER"],
+                    input: "Ans*(2/(2+4))",
+                    output: "1"
+                  }
+                ]
+              }
             },
             {
               id: "b",
@@ -488,7 +582,25 @@
                 `<b>Efeito só de E₂ = 48 V (E₁ em curto):</b> R<sub>eq2</sub> = 4 + (24 ∥ 12) = 4 + 8 = 12 Ω.<br>Toda a corrente de E₂ retorna por R₃: I₃'' = 48/12 = <b>4 A (→ direita)</b>`,
                 `<b>Soma algébrica (sentidos opostos):</b> I₃ = I₃'' − I₃' = 4 − 1,5 = <b>2,5 A (→ direita)</b>`
               ],
-              finalHtml: "I₃ = <b>2,5 A</b> (para a direita)"
+              finalHtml: "I₃ = <b>2,5 A</b> (para a direita)",
+              hpPrime: {
+                mode: "Modo Home",
+                steps: [
+                  {
+                    label: "Parcela 1 (só E₁ = 54 V): calcule I₃' e salve em A (← esquerda)",
+                    keys: ["(", "54", "÷", "(", "24", "+", "(", "12", "x⁻¹", "+", "4", "x⁻¹", ")", "x⁻¹", ")", ")", "×", "(", "12", "÷", "16", ")", "Shift", "EEX", "Alpha", "A", "ENTER"],
+                    input: "(54/(24+(12^-1+4^-1)^-1))*(12/16)▶A",
+                    output: "1.5"
+                  },
+                  {
+                    label: "Parcela 2 (só E₂ = 48 V) já subtraindo A (sentidos opostos)",
+                    keys: ["48", "÷", "(", "4", "+", "(", "24", "x⁻¹", "+", "12", "x⁻¹", ")", "x⁻¹", ")", "-", "Alpha", "A", "ENTER"],
+                    input: "48/(4+(24^-1+12^-1)^-1)-A",
+                    output: "2.5"
+                  }
+                ],
+                tip: "Você também pode conferir a soma total montando o sistema de 2 malhas no Apps → Linear Solver!"
+              }
             }
           ]
         },
@@ -517,7 +629,30 @@
                 `I₁ = ${H.frac("(−2)(−5) − 4·6", "14")} = ${H.frac("−14", "14")} = <b>−1 A</b> &nbsp;|&nbsp; I₂ = ${H.frac("(−6)·6 − (−2)·4", "14")} = ${H.frac("−28", "14")} = <b>−2 A</b>`,
                 `Corrente descendo em R₃ = 4 Ω: I<sub>4Ω</sub> = I₁ − I₂ = −1 − (−2) = <b>1 A (para baixo)</b>`
               ],
-              finalHtml: "I₁ = −1 A, I₂ = −2 A ⇒ I<sub>4Ω</sub> = <b>1 A</b>"
+              finalHtml: "I₁ = −1 A, I₂ = −2 A ⇒ I<sub>4Ω</sub> = <b>1 A</b>",
+              hpPrime: {
+                mode: "Linear Solver ou Home (Matrizes)",
+                steps: [
+                  {
+                    label: "Opção A (mais rápida na prova): abrir Linear Solver para sistema 2×2",
+                    keys: ["Apps", "Linear Solver", "2x2"],
+                    note: "Linha 1: [-6]·x + [4]·y = [-2] | Linha 2: [4]·x + [-5]·y = [6]. Leia x = I₁ = -1 e y = I₂ = -2."
+                  },
+                  {
+                    label: "Opção B (direto na tela Home por inversão matricial A⁻¹·B)",
+                    keys: ["Shift", "5", "[-6,4],[4,-5]", "x⁻¹", "×", "[[-2],[6]]", "ENTER"],
+                    input: "[[-6,4],[4,-5]]^-1*[[-2],[6]]",
+                    output: "[[-1], [-2]]"
+                  },
+                  {
+                    label: "Calcular a corrente descendo no resistor central R₃ = 4 Ω (I₁ − I₂)",
+                    keys: ["-1", "-", "(", "-2", ")", "ENTER"],
+                    input: "-1-(-2)",
+                    output: "1"
+                  }
+                ],
+                tip: "Shift + 5 abre o criador de matrizes [ ] direto na Home!"
+              }
             },
             {
               id: "b",
@@ -532,7 +667,24 @@
                 `Multiplicando tudo por 12 (MMC): 2·(V₁ − 24) + V₁ − 12 = 0 ⇒ 2V₁ − 48 + V₁ = 12`,
                 `3V₁ = 60 ⇒ V₁ = <b>20 V</b>`
               ],
-              finalHtml: "V₁ = <b>20 V</b> &nbsp;(i₁ = −0,67 A, i₂ = 1,67 A, i₃ = −1 A)"
+              finalHtml: "V₁ = <b>20 V</b> &nbsp;(i₁ = −0,67 A, i₂ = 1,67 A, i₃ = −1 A)",
+              hpPrime: {
+                mode: "Modo Home ou CAS (Solve)",
+                steps: [
+                  {
+                    label: "Direto pela forma padrão nodal V₁·(1/6 + 1/12) = 24/6 + 1 na Home",
+                    keys: ["(", "24", "÷", "6", "+", "1", ")", "÷", "(", "6", "x⁻¹", "+", "12", "x⁻¹", ")", "ENTER"],
+                    input: "(24/6+1)/(6^-1+12^-1)",
+                    output: "20"
+                  },
+                  {
+                    label: "Ou no modo CAS usando SOLVE (escreva a equação literal!)",
+                    keys: ["CAS", "Toolbox", "CAS", "Solve"],
+                    input: "solve((V-24)/6+V/12-1=0,V)",
+                    output: "{20}"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -557,7 +709,18 @@
                 `Remova R<sub>L</sub> e anule E₁ = 9 V substituindo por um curto-circuito.`,
                 `Visto de a–b: R<sub>Th</sub> = R₁ ∥ R₂ = ${H.frac("3 · 6", "3 + 6")} = ${H.frac("18", "9")} = <b>2 Ω</b>`
               ],
-              finalHtml: "R<sub>Th</sub> = R<sub>N</sub> = <b>2 Ω</b>"
+              finalHtml: "R<sub>Th</sub> = R<sub>N</sub> = <b>2 Ω</b>",
+              hpPrime: {
+                mode: "Modo Home",
+                steps: [
+                  {
+                    label: "Com E₁ anulada (curto), faça R₁ ∥ R₂ pelos inversos",
+                    keys: ["(", "3", "x⁻¹", "+", "6", "x⁻¹", ")", "x⁻¹", "ENTER"],
+                    input: "(3^-1+6^-1)^-1",
+                    output: "2"
+                  }
+                ]
+              }
             },
             {
               id: "b",
@@ -571,7 +734,18 @@
                 `Com a–b aberto, toda a tensão E<sub>Th</sub> está sobre R₂ = 6 Ω:`,
                 `E<sub>Th</sub> = 9 · ${H.frac("6", "3 + 6")} = ${H.frac("54", "9")} = <b>6 V</b>`
               ],
-              finalHtml: "E<sub>Th</sub> = <b>6 V</b>"
+              finalHtml: "E<sub>Th</sub> = <b>6 V</b>",
+              hpPrime: {
+                mode: "Modo Home",
+                steps: [
+                  {
+                    label: "Divisor de tensão aberto sobre R₂ = 6 Ω",
+                    keys: ["9", "×", "6", "÷", "(", "3", "+", "6", ")", "ENTER"],
+                    input: "9*(6/(3+6))",
+                    output: "6"
+                  }
+                ]
+              }
             },
             {
               id: "c",
@@ -586,7 +760,18 @@
                 `I<sub>N</sub> = ${H.frac("E₁", "R₁")} = ${H.frac("9 V", "3 Ω")} = <b>3 A</b>`,
                 `Correlação: E<sub>Th</sub> = R<sub>N</sub> · I<sub>N</sub> = 2 · 3 = 6 V ✓`
               ],
-              finalHtml: "I<sub>N</sub> = <b>3 A</b>"
+              finalHtml: "I<sub>N</sub> = <b>3 A</b>",
+              hpPrime: {
+                mode: "Modo Home",
+                steps: [
+                  {
+                    label: "Com a-b em curto, I_N = E₁ / R₁ (ou E_Th / R_Th)",
+                    keys: ["9", "÷", "3", "ENTER"],
+                    input: "9/3",
+                    output: "3"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -611,7 +796,24 @@
                 `Valor eficaz (RMS): I<sub>rms</sub> = ${H.frac("I<sub>m</sub>", "√2")} = ${H.frac("14,14", "1,4142")} = <b>10 A</b>`,
                 `Mantém a fase φ = +30° e frequência f = 377/(2π) = 60 Hz.`
               ],
-              finalHtml: "İ = <b>10∠30° A</b>"
+              finalHtml: "İ = <b>10∠30° A</b>",
+              hpPrime: {
+                mode: "Modo Home (Angle: Degrees)",
+                steps: [
+                  {
+                    label: "Converter valor de pico para RMS (dividir por √2)",
+                    keys: ["14.14", "÷", "Shift", "x²", "2", "ENTER"],
+                    input: "14.14/√(2)",
+                    output: "9.9985 ≈ 10"
+                  },
+                  {
+                    label: "Montar o fasor polar em módulo e ângulo",
+                    keys: ["(", "10", ",", "Shift", "×", "30", ")", "ENTER"],
+                    input: "(10, ∠30)",
+                    output: "(10, ∠30)"
+                  }
+                ]
+              }
             },
             {
               id: "b",
@@ -626,7 +828,25 @@
                 `Forma polar: |Z| = √(3² + 4²) = 5 Ω, φ = atan(4/3) = +53,13° ⇒ Ż = <b>5∠53,13° Ω</b>`,
                 `Corrente: İ = ${H.frac("50∠0°", "5∠53,13°")} = <b>10∠−53,13° A</b>`
               ],
-              finalHtml: "İ = <b>10∠−53,13° A</b> &nbsp;(V̇<sub>R</sub> = 30∠−53,13° V, V̇<sub>L</sub> = 70∠36,87° V, V̇<sub>C</sub> = 30∠−143,13° V)"
+              finalHtml: "İ = <b>10∠−53,13° A</b> &nbsp;(V̇<sub>R</sub> = 30∠−53,13° V, V̇<sub>L</sub> = 70∠36,87° V, V̇<sub>C</sub> = 30∠−143,13° V)",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Dividir direto V̇ por Z = R + (X_L − X_C)·i (use Shift+2 para i)",
+                    keys: ["(", "50", ",", "Shift", "×", "0", ")", "÷", "(", "3", "+", "(", "7", "-", "3", ")", "Shift", "2", ")", "ENTER"],
+                    input: "(50, ∠0)/(3+(7-3)*i)",
+                    output: "6-8*i"
+                  },
+                  {
+                    label: "Converter o resultado da pilha para Polar na hora",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(10, ∠-53.1301)",
+                    note: "Basta selecionar o resultado 6-8*i no histórico e apertar Shift + ×!"
+                  }
+                ],
+                tip: "Você não precisa converter Z para polar antes: a HP Prime divide Polar por Retangular diretamente!"
+              }
             }
           ]
         },
@@ -656,7 +876,29 @@
                 `Tensão comum: V̇ = İ<sub>F</sub> · Z<sub>T</sub> = (10∠30°)(0,9993∠−2,16°) = 9,993∠27,84° V`,
                 `Corrente em R = 1 Ω: İ<sub>R</sub> = V̇ / 1 = <b>9,99∠27,84° A</b> &nbsp;(e İ<sub>C</sub> = 0,376∠117,84° A)`
               ],
-              finalHtml: "İ<sub>R</sub> = <b>9,99∠27,84° A</b>"
+              finalHtml: "İ<sub>R</sub> = <b>9,99∠27,84° A</b>",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Calcular a impedância do capacitor Z_C = -i/(ω·C) usando EEX para 100 µF",
+                    keys: ["-", "Shift", "2", "÷", "(", "377", "×", "100", "EEX", "-", "6", ")", "ENTER"],
+                    input: "-i/(377*100E-6)",
+                    output: "-26.5252*i"
+                  },
+                  {
+                    label: "Aplicar divisor de corrente direto com Z_C = Ans",
+                    keys: ["(", "10", ",", "Shift", "×", "30", ")", "×", "Ans", "÷", "(", "1", "+", "Ans", ")", "ENTER"],
+                    input: "(10, ∠30)*Ans/(1+Ans)",
+                    output: "8.8362+4.6669*i"
+                  },
+                  {
+                    label: "Alternar o resultado para forma Polar",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(9.9929, ∠27.8442)"
+                  }
+                ]
+              }
             },
             {
               id: "b",
@@ -672,7 +914,23 @@
                 `Convertendo 16 − j12 Ω para polar: √(16² + 12²) = 20 Ω, θ = atan(−12/16) = −36,87° ⇒ <b>20∠−36,87° Ω</b>`,
                 `V̇<sub>o</sub> = İ<sub>ramo</sub> · (−j12) = 5∠30° · ${H.frac("15", "20∠−36,87°")} · 12∠−90° = <b>45∠−23,13° V</b>`
               ],
-              finalHtml: "V̇<sub>o</sub> = <b>45∠−23,13° V</b>"
+              finalHtml: "V̇<sub>o</sub> = <b>45∠−23,13° V</b>",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Calcular V̇_o em uma única linha (divisor de corrente × -12*i)",
+                    keys: ["(", "5", ",", "Shift", "×", "30", ")", "×", "(", "15", "÷", "(", "16", "-", "12", "Shift", "2", ")", ")", "×", "(", "-", "12", "Shift", "2", ")", "ENTER"],
+                    input: "(5, ∠30)*(15/(16-12*i))*(-12*i)",
+                    output: "41.382-17.678*i"
+                  },
+                  {
+                    label: "Converter o resultado para Polar",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(45, ∠-23.1301)"
+                  }
+                ]
+              }
             },
             {
               id: "c",
@@ -688,7 +946,29 @@
                 `Em polar: 1 + j6 = √37∠atan(6) = <b>6,0828∠80,54° Ω</b>`,
                 `V̇<sub>o</sub> = ${H.frac("(2∠60°)(6∠90°)", "6,0828∠80,54°")} = <b>1,97∠69,46° V</b>`
               ],
-              finalHtml: "V̇<sub>o</sub> = <b>1,97∠69,46° V</b>"
+              finalHtml: "V̇<sub>o</sub> = <b>1,97∠69,46° V</b>",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Calcular a impedância paralela Z_p = (2i) ∥ (-3i)",
+                    keys: ["(", "(", "2", "Shift", "2", ")", "x⁻¹", "+", "(", "-3", "Shift", "2", ")", "x⁻¹", ")", "x⁻¹", "ENTER"],
+                    input: "((2*i)^-1+(-3*i)^-1)^-1",
+                    output: "6*i"
+                  },
+                  {
+                    label: "Aplicar divisor de tensão V̇_o = (2, ∠60) * Ans / (1 + Ans)",
+                    keys: ["(", "2", ",", "Shift", "×", "60", ")", "×", "Ans", "÷", "(", "1", "+", "Ans", ")", "ENTER"],
+                    input: "(2, ∠60)*Ans/(1+Ans)",
+                    output: "0.6921+1.8474*i"
+                  },
+                  {
+                    label: "Converter para Polar",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(1.9728, ∠69.4614)"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -719,7 +999,31 @@
                 `Somando a série de entrada: Z<sub>ab</sub> = (13,6 − j12,8) + (2,4 + j0,8) = 16 − j12 Ω = <b>20∠−36,87° Ω</b>`,
                 `Logo: Y<sub>ab</sub> = 1 / Z<sub>ab</sub> = <b>0,05∠36,87° S</b> &nbsp;(ou 50∠36,87° mS = 0,04 + j0,03 S)`
               ],
-              finalHtml: "Y<sub>ab</sub> = <b>0,05∠36,87° S</b> = 50∠36,87° mS (0,04 + j0,03 S)"
+              finalHtml: "Y<sub>ab</sub> = <b>0,05∠36,87° S</b> = 50∠36,87° mS (0,04 + j0,03 S)",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Calcular a impedância equivalente do bloco paralelo Z_p direto pelos inversos",
+                    keys: ["(", "1/(6-2i)", "+", "1/(4+12i)", "+", "1/5", "+", "1/(10i)", ")", "x⁻¹", "ENTER"],
+                    input: "(1/(6-2*i)+1/(4+12*i)+1/5+1/(10*i))^-1",
+                    output: "2.4+0.8*i"
+                  },
+                  {
+                    label: "Somar a impedância série de entrada (13.6 - 12.8*i) e inverter para achar Y_ab = 1/Z_ab",
+                    keys: ["(", "(", "13.6", "-", "12.8", "Shift", "2", ")", "+", "Ans", ")", "x⁻¹", "ENTER"],
+                    input: "((13.6-12.8*i)+Ans)^-1",
+                    output: "0.04+0.03*i"
+                  },
+                  {
+                    label: "Alternar para Polar no histórico",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(0.05, ∠36.8699)",
+                    note: "Em milisiemens (mS): multiplique por 1000 → 50∠36,87° mS."
+                  }
+                ],
+                tip: "Sem a HP Prime essa questão levaria 5 minutos de racionalização; com inversos complexos saem os 4 ramos em 15 segundos!"
+              }
             },
             {
               id: "b",
@@ -734,7 +1038,23 @@
                 `Impedância série: Z = 400 + j(200 − 500) = 400 − j300 Ω = <b>500∠−36,87° Ω</b>`,
                 `Corrente: İ<sub>o</sub> = ${H.frac("750∠0° mV", "500∠−36,87° Ω")} = <b>1,5∠+36,87° mA</b>`
               ],
-              finalHtml: "İ<sub>o</sub> = <b>1,5∠36,87° mA</b> &nbsp;[i<sub>o</sub>(t) = 1,5·cos(5000t + 36,87°) mA]"
+              finalHtml: "İ<sub>o</sub> = <b>1,5∠36,87° mA</b> &nbsp;[i<sub>o</sub>(t) = 1,5·cos(5000t + 36,87°) mA]",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Montar Z = R + (ωL − 1/(ωC))*i usando EEX diretamente na divisão por 750 mV",
+                    keys: ["(", "750", ",", "Shift", "×", "0", ")", "÷", "(", "400+((5000*40E-3)-(1/(5000*0.4E-6)))*i", ")", "ENTER"],
+                    input: "750/(400+(5000*40E-3-1/(5000*0.4E-6))*i)",
+                    output: "1.2+0.9*i"
+                  },
+                  {
+                    label: "Converter para Polar (já sai em mA porque 750 estava em mV!)",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(1.5, ∠36.8699)"
+                  }
+                ]
+              }
             },
             {
               id: "c",
@@ -750,7 +1070,29 @@
                 `Impedância total: Z<sub>T</sub> = −j6400 + (1219,51 + j975,61) = 1219,51 − j5424,39 Ω = <b>5559,78∠−77,33° Ω</b>`,
                 `Divisor de tensão: V̇<sub>o</sub> = 64∠0° · ${H.frac("1561,74∠38,66°", "5559,78∠−77,33°")} = <b>17,97∠+115,98° V</b>`
               ],
-              finalHtml: "V̇<sub>o</sub> = <b>17,97∠115,98° V</b>"
+              finalHtml: "V̇<sub>o</sub> = <b>17,97∠115,98° V</b>",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Calcular Z_p = 2 kΩ ∥ jωL e salvar em Z (use 2E3 e 500E-3)",
+                    keys: ["(", "2E3^-1", "+", "(5000*500E-3*i)^-1", ")", "x⁻¹", "Shift", "EEX", "Z", "ENTER"],
+                    input: "(2E3^-1+(5000*500E-3*i)^-1)^-1▶Z",
+                    output: "1219.51+975.61*i"
+                  },
+                  {
+                    label: "Calcular Z_C = -i/(ωC) e fazer o divisor de tensão 64*Z/(Z+Z_C)",
+                    keys: ["64", "×", "Z", "÷", "(", "Z", "-", "i/(5000*31.25E-9)", ")", "ENTER"],
+                    input: "64*Z/(Z-i/(5000*31.25E-9))",
+                    output: "-7.8778+16.1596*i"
+                  },
+                  {
+                    label: "Alternar o resultado para Polar",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(17.9775, ∠115.986)"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -795,7 +1137,30 @@
                 `Tensão nos terminais: V̇<sub>T</sub> = 6∠0° · Z<sub>eq</sub> = 9,1765 + j0,7059 V = <b>9,2036∠4,40° V</b>`,
                 `Potência complexa fornecida: Ṡ<sub>FONTE</sub> = V̇<sub>T</sub> · İ* = (9,2036∠4,40°) · (6∠0°) = <b>55,22∠4,40° VA</b>`
               ],
-              finalHtml: "Ṡ<sub>FONTE</sub> = <b>55,22∠4,40° VA</b> &nbsp;(P<sub>total</sub> = 55,06 W, Q<sub>total</sub> = +4,24 VAr)"
+              finalHtml: "Ṡ<sub>FONTE</sub> = <b>55,22∠4,40° VA</b> &nbsp;(P<sub>total</sub> = 55,06 W, Q<sub>total</sub> = +4,24 VAr)",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Calcular a tensão V̇_T = İ · Z_eq e armazenar em V",
+                    keys: ["6", "×", "(", "(2+2*i)^-1", "+", "(2-1*i)^-1", ")", "x⁻¹", "Shift", "EEX", "V", "ENTER"],
+                    input: "6*((2+2*i)^-1+(2-1*i)^-1)^-1▶V",
+                    output: "9.1765+0.7059*i"
+                  },
+                  {
+                    label: "Aplicar Ṡ = V · CONJ(İ) usando Toolbox → Math → Complex → CONJ",
+                    keys: ["V", "×", "Toolbox", "CONJ", "(6)", "ENTER"],
+                    input: "V*CONJ(6)",
+                    output: "55.0588+4.2353*i",
+                    note: "Como İ = 6∠0° é real, CONJ(6) = 6; com outro ângulo, use CONJ((6, ∠θ))!"
+                  },
+                  {
+                    label: "Alternar para Polar (|S|∠φ)",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(55.2215, ∠4.3987)"
+                  }
+                ]
+              }
             },
             {
               id: "b",
@@ -811,7 +1176,19 @@
                 `Potência média em R = 2 Ω (ramo 2+j2): P = |İ₁|² · 2 = (3,2540)² · 2 = <b>21,18 W</b>`,
                 `No outro ramo (2 − j1 Ω): |İ₂| = 9,2036/√5 = 4,116 A ⇒ P = (4,116)²·2 = <b>33,88 W</b>. Soma = 55,06 W ✓`
               ],
-              finalHtml: "P<sub>2Ω (ramo 2+j2)</sub> = <b>21,18 W</b> &nbsp;|&nbsp; P<sub>2Ω (ramo 2−j1)</sub> = 33,88 W &nbsp;|&nbsp; P<sub>L</sub> = P<sub>C</sub> = 0 W"
+              finalHtml: "P<sub>2Ω (ramo 2+j2)</sub> = <b>21,18 W</b> &nbsp;|&nbsp; P<sub>2Ω (ramo 2−j1)</sub> = 33,88 W &nbsp;|&nbsp; P<sub>L</sub> = P<sub>C</sub> = 0 W",
+              hpPrime: {
+                mode: "Modo Home (usando V salvo)",
+                steps: [
+                  {
+                    label: "Calcular P = ABS(V / (2+2i))² · 2 (ABS pega o módulo da corrente fasorial)",
+                    keys: ["Toolbox", "ABS", "(V/(2+2*i))", "^2", "×", "2", "ENTER"],
+                    input: "ABS(V/(2+2*i))^2*2",
+                    output: "21.1765",
+                    note: "Para o resistor de 2 Ω do ramo (2 - 1*i): faça ABS(V/(2-i))^2*2 = 33.8824 W!"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -841,7 +1218,29 @@
                 `Corrente na linha: İ = (Ṡ / V̇<sub>carga</sub>)* = ${H.frac("70000 − j60000", "220∠0°")} = <b>318,18 − j272,73 A</b>`,
                 `Tensão na fonte: V̇<sub>F</sub> = 220∠0° + (318,18 − j272,73)(0,08 + j0,2) = 300,00 + j41,82 = <b>302,9∠7,93° V</b>`
               ],
-              finalHtml: "V̇<sub>F</sub> = <b>302,9∠7,93° V</b>"
+              finalHtml: "V̇<sub>F</sub> = <b>302,9∠7,93° V</b>",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Montar S_T = P_T + i·Q_T diretamente usando TAN(ACOS(fp)) e salvar em S",
+                    keys: ["(40E3+30E3)", "+", "(40E3*TAN(ACOS(0.8))+30E3*TAN(ACOS(0.707)))*i", "Shift", "EEX", "S", "ENTER"],
+                    input: "70000+(40000*TAN(ACOS(0.8))+30000*TAN(ACOS(0.707)))*i▶S",
+                    output: "70000+60017.16*i"
+                  },
+                  {
+                    label: "Calcular İ = CONJ(S / 220) e V̇_F = 220 + İ · (0.08 + 0.2*i)",
+                    keys: ["220", "+", "Toolbox", "CONJ", "(S/220)", "×", "(0.08+0.2*i)", "ENTER"],
+                    input: "220+CONJ(S/220)*(0.08+0.2*i)",
+                    output: "300.0082+41.8149*i"
+                  },
+                  {
+                    label: "Converter V̇_F para Polar",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(302.9083, ∠7.935)"
+                  }
+                ]
+              }
             },
             {
               id: "b",
@@ -857,7 +1256,19 @@
                 `Reativo final desejado: Q₂ = 18 · 0,4843 = <b>8,72 kVAr</b>`,
                 `Banco capacitivo necessário: Q<sub>C</sub> = Q₁ − Q₂ = 13,50 − 8,72 = <b>4,78 kVAr</b>`
               ],
-              finalHtml: "Q<sub>C</sub> = <b>4,78 kVAr</b> &nbsp;(e na P9.51 completa: V̇<sub>F</sub> ≈ 281,7∠8,49° V, FP<sub>entrada</sub> = 0,756)"
+              finalHtml: "Q<sub>C</sub> = <b>4,78 kVAr</b> &nbsp;(e na P9.51 completa: V̇<sub>F</sub> ≈ 281,7∠8,49° V, FP<sub>entrada</sub> = 0,756)",
+              hpPrime: {
+                mode: "Modo Home (Angle: Degrees)",
+                steps: [
+                  {
+                    label: "Aplicar Q_C = P*(TAN(ACOS(fp1)) - TAN(ACOS(fp2))) direto em kW/kVAr",
+                    keys: ["18", "×", "(", "TAN", "(", "ACOS", "(0.8))", "-", "TAN", "(", "ACOS", "(0.9)))", "ENTER"],
+                    input: "18*(TAN(ACOS(0.8))-TAN(ACOS(0.9)))",
+                    output: "4.7822"
+                  }
+                ],
+                tip: "Digite P = 18 (em kW) para receber Q_C = 4.7822 direto em kVAr!"
+              }
             }
           ]
         },
@@ -883,7 +1294,24 @@
                 `Q<sub>C</sub> = 60.000 · (1,7321 − 0,4843) = <b>74.868 VAr</b>`,
                 `C = ${H.frac("74.868", "2π · 60 · 220²")} = ${H.frac("74.868", "18.246.370")} = 0,004103 F = <b>4102,9 µF</b>`
               ],
-              finalHtml: "C ≈ <b>4102,6 µF</b>"
+              finalHtml: "C ≈ <b>4102,6 µF</b>",
+              hpPrime: {
+                mode: "Modo Home (Angle: Degrees)",
+                steps: [
+                  {
+                    label: "Calcular Q_cap em VAr e converter para µF na segunda linha (use Shift+3 para π e EEX)",
+                    keys: ["60E3", "×", "(TAN(ACOS(0.5))-TAN(ACOS(0.9)))", "ENTER"],
+                    input: "60E3*(TAN(ACOS(0.5))-TAN(ACOS(0.9)))",
+                    output: "74864.26"
+                  },
+                  {
+                    label: "Dividir por (2*π*60*220²) e multiplicar por 1E6 para sair em µF",
+                    keys: ["(", "Ans", "÷", "(2*π*60*220^2)", ")", "×", "1E6", "ENTER"],
+                    input: "(Ans/(2*π*60*220^2))*1E6",
+                    output: "4102.96"
+                  }
+                ]
+              }
             },
             {
               id: "b",
@@ -898,7 +1326,19 @@
                 `Q<sub>C</sub> = 64.000 · (1,0783 − 0,4260) = <b>41.745 VAr</b>`,
                 `C = ${H.frac("41.745", "2π · 60 · 220²")} = 0,0022878 F = <b>2287,8 µF</b>`
               ],
-              finalHtml: "C ≈ <b>2287,7 µF</b>"
+              finalHtml: "C ≈ <b>2287,7 µF</b>",
+              hpPrime: {
+                mode: "Modo Home (Angle: Degrees)",
+                steps: [
+                  {
+                    label: "Fórmula direta em 1 linha saindo já em µF (meta ANEEL = 0.92)",
+                    keys: ["(64E3*(TAN(ACOS(0.68))-TAN(ACOS(0.92)))/(2*π*60*220^2))*1E6", "ENTER"],
+                    input: "(64E3*(TAN(ACOS(0.68))-TAN(ACOS(0.92)))/(2*π*60*220^2))*1E6",
+                    output: "2287.86"
+                  }
+                ],
+                tip: "Dica de prova: aperte ↑ na pilha para reutilizar essa linha nas outras questões de correção de FP, só trocando P, fp1, fp2 e V!"
+              }
             }
           ]
         },
@@ -924,7 +1364,23 @@
                 `Soma no neutro: İ<sub>N</sub> = (3 − 1 − 0,5) + j(0 − 1,732 + 0,866) = <b>1,5 − j0,866 A</b>`,
                 `Passando para polar: √(1,5² + 0,866²) = <b>1,73 A</b>, θ = atan(−0,866/1,5) = <b>−30°</b>`
               ],
-              finalHtml: "İ<sub>N</sub> = <b>1,73∠−30° A</b>"
+              finalHtml: "İ<sub>N</sub> = <b>1,73∠−30° A</b>",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Somar os 3 fasores polares diretamente entre parênteses (r, ∠θ)",
+                    keys: ["(3, ∠0)", "+", "(2, ∠-120)", "+", "(1, ∠120)", "ENTER"],
+                    input: "(3, ∠0)+(2, ∠-120)+(1, ∠120)",
+                    output: "1.5-0.8660*i"
+                  },
+                  {
+                    label: "Alternar o resultado para Polar no histórico",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(1.7321, ∠-30)"
+                  }
+                ]
+              }
             },
             {
               id: "b",
@@ -939,7 +1395,24 @@
                 `V̇<sub>an</sub> = <b>220∠−30° V</b>`,
                 `Corrente de fase (= linha no Y): İ<sub>an</sub> = ${H.frac("220∠−30°", "5∠50°")} = <b>44∠−80° A</b>`
               ],
-              finalHtml: "İ<sub>an</sub> = <b>44∠−80° A</b> &nbsp;(İ<sub>bn</sub> = 44∠−200° A, İ<sub>cn</sub> = 44∠40° A)"
+              finalHtml: "İ<sub>an</sub> = <b>44∠−80° A</b> &nbsp;(İ<sub>bn</sub> = 44∠−200° A, İ<sub>cn</sub> = 44∠40° A)",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Passar V̇_ab de linha para fase (divide por √3 e gira -30°), e dividir por Z_c = (5, ∠50)",
+                    keys: ["(", "380", "÷", "√(3)", ")", "×", "(1, ∠-30)", "÷", "(5, ∠50)", "ENTER"],
+                    input: "((380/√(3)), ∠-30)/(5, ∠50)",
+                    output: "7.619-43.212*i",
+                    note: "Se usar 220 V arredondado como no slide: (220, ∠-30)/(5, ∠50)."
+                  },
+                  {
+                    label: "Alternar para Polar (≈ 43.88∠-80° ou 44∠-80° com V_F = 220 V)",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(43.8786, ∠-80)"
+                  }
+                ]
+              }
             },
             {
               id: "c",
@@ -954,7 +1427,23 @@
                 `Corrente de fase: İ<sub>ab</sub> = ${H.frac("220∠0°", "5∠50°")} = <b>44∠−50° A</b>`,
                 `Corrente de linha (multiplica por √3 e atrasa 30°):<br>İ<sub>a</sub> = √3 · (44∠−50°) ∠−30° = <b>76,2∠−80° A</b>`
               ],
-              finalHtml: "İ<sub>a</sub> = <b>76,2∠−80° A</b> &nbsp;(İ<sub>b</sub> = 76,2∠−200° A, İ<sub>c</sub> = 76,2∠40° A)"
+              finalHtml: "İ<sub>a</sub> = <b>76,2∠−80° A</b> &nbsp;(İ<sub>b</sub> = 76,2∠−200° A, İ<sub>c</sub> = 76,2∠40° A)",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Calcular İ_ab = (220, ∠0)/(5, ∠50) e já multiplicar por (√3, ∠-30) para virar corrente de linha İ_a",
+                    keys: ["(", "(220, ∠0)", "÷", "(5, ∠50)", ")", "×", "(√(3), ∠-30)", "ENTER"],
+                    input: "((220, ∠0)/(5, ∠50))*(√(3), ∠-30)",
+                    output: "13.234-75.052*i"
+                  },
+                  {
+                    label: "Alternar para Polar no histórico",
+                    keys: ["↑", "Shift", "×"],
+                    output: "(76.2102, ∠-80)"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -981,7 +1470,19 @@
                 `Potência por fase: P<sub>1φ</sub> = V<sub>F</sub>·I<sub>F</sub>·cos(53,13°) = 100·20·0,6 = 1200 W`,
                 `Potência trifásica: P<sub>3φ</sub> = 3·P<sub>1φ</sub> = √3·173,2·20·0,6 = <b>3600 W</b>`
               ],
-              finalHtml: "P<sub>3φ</sub> = <b>3600 W</b>"
+              finalHtml: "P<sub>3φ</sub> = <b>3600 W</b>",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Achar I_L = (V_L / √3) / |Z| e o ângulo φ = ARG(3+4i) salvando S_3φ complexa",
+                    keys: ["3", "×", "(", "(173.2/√(3))", "×", "CONJ((173.2/√(3))/(3+4*i))", ")", "ENTER"],
+                    input: "3*(173.2/√(3))*CONJ((173.2/√(3))/(3+4*i))",
+                    output: "3599.79+4799.72*i",
+                    note: "A parte real é P_3φ = 3600 W e a imaginária é Q_3φ = 4800 VAr!"
+                  }
+                ]
+              }
             },
             {
               id: "b",
@@ -996,7 +1497,19 @@
                 `Q<sub>3φ</sub> = √3 · 173,2 · 20 · 0,8 = 3 · (100 · 20 · 0,8) = <b>4800 VAr (indutivo)</b>`,
                 `Fator de potência: FP = P/S = 3600/6000 = <b>0,6 indutivo</b>`
               ],
-              finalHtml: "Q<sub>3φ</sub> = <b>4800 VAr</b> &nbsp;|&nbsp; S<sub>3φ</sub> = 6000 VA &nbsp;|&nbsp; FP = 0,6 atrasado"
+              finalHtml: "Q<sub>3φ</sub> = <b>4800 VAr</b> &nbsp;|&nbsp; S<sub>3φ</sub> = 6000 VA &nbsp;|&nbsp; FP = 0,6 atrasado",
+              hpPrime: {
+                mode: "Modo Home (Degrees)",
+                steps: [
+                  {
+                    label: "Usando diretamente Q_3φ = √3 · V_L · I_L · SIN(ARG(3+4i))",
+                    keys: ["Shift", "x²", "3", "×", "173.2", "×", "20", "×", "SIN(ARG(3+4*i))", "ENTER"],
+                    input: "√(3)*173.2*20*SIN(ARG(3+4*i))",
+                    output: "4799.86 ≈ 4800",
+                    note: "Se acabou de rodar o item (a) na Home, basta ler a parte imaginária IM(Ans) e ↑ Shift + × para ver S_3φ = 6000∠53.13° VA!"
+                  }
+                ]
+              }
             }
           ]
         }
@@ -1033,7 +1546,24 @@
               `Resistência total: R<sub>eq</sub> = ${r1} + ${rp} = <b>${req} Ω</b> ⇒ I<sub>T</sub> = ${e}/${req} = <b>${it} A</b>`,
               `Tensão no paralelo: V<sub>p</sub> = ${it} · ${rp} = ${vPar} V ⇒ I₃ = ${vPar}/${r3} = <b>${fNum(i3)} A</b>`
             ],
-            finalHtml: `I₃ = <b>${fNum(i3)} A</b>`
+            finalHtml: `I₃ = <b>${fNum(i3)} A</b>`,
+            hpPrime: {
+              mode: "Modo Home",
+              steps: [
+                {
+                  label: "Calcular R_eq e I_T usando inversos (x⁻¹)",
+                  keys: [String(r1), "+", "(", String(r2), "x⁻¹", "+", String(r3), "x⁻¹", ")", "x⁻¹", "ENTER"],
+                  input: `${r1}+(${r2}^-1+${r3}^-1)^-1`,
+                  output: `${req}`
+                },
+                {
+                  label: "Aplicar I₃ = (E / Ans) · R₂ / (R₂ + R₃)",
+                  keys: ["(", String(e), "÷", "Ans", ")", "×", String(r2), "÷", "(", String(r2), "+", String(r3), ")", "ENTER"],
+                  input: `(${e}/Ans)*(${r2}/(${r2}+${r3}))`,
+                  output: `${rnd2(i3)}`
+                }
+              ]
+            }
           };
         }
       },
@@ -1066,7 +1596,25 @@
               `Cramer (Δ = ${det}): I₁ = <b>${H.n(i1)} A</b>, I₂ = <b>${H.n(i2)} A</b>`,
               `I<sub>R3</sub> = I₁ − I₂ = ${H.n(i1)} − (${H.n(i2)}) = <b>${H.n(iCentral)} A</b>`
             ],
-            finalHtml: `I<sub>R3</sub> = <b>${H.n(iCentral)} A</b>`
+            finalHtml: `I<sub>R3</sub> = <b>${H.n(iCentral)} A</b>`,
+            hpPrime: {
+              mode: "Linear Solver ou Home (Matrizes)",
+              steps: [
+                {
+                  label: "Resolver as 2 malhas na Home via A⁻¹·B",
+                  keys: ["Shift", "5", "Matriz", "x⁻¹", "×", "Vetor", "ENTER"],
+                  input: `[[${a11},${a12}],[${a21},${a22}]]^-1*[[${b1}],[${b2}]]`,
+                  output: `[[${i1}], [${i2}]]`,
+                  note: "Ou preencha no Apps → Linear Solver (2×2)."
+                },
+                {
+                  label: "Fazer I_R3 = I₁ − I₂",
+                  keys: [String(i1), "-", "(", String(i2), ")", "ENTER"],
+                  input: `${i1}-(${i2})`,
+                  output: `${iCentral}`
+                }
+              ]
+            }
           };
         }
       },
@@ -1092,7 +1640,24 @@
               `E<sub>Th</sub> = ${e1} · ${H.frac(r2, r1 + r2)} = <b>${fNum(eth)} V</b>`,
               `Conectando R<sub>L</sub> = ${rl} Ω: I<sub>L</sub> = ${H.frac(fNum(eth), `${rth} + ${rl}`)} = <b>${fNum(il)} A</b>`
             ],
-            finalHtml: `R<sub>Th</sub> = ${rth} Ω, E<sub>Th</sub> = ${fNum(eth)} V ⇒ I<sub>L</sub> = <b>${fNum(il)} A</b>`
+            finalHtml: `R<sub>Th</sub> = ${rth} Ω, E<sub>Th</sub> = ${fNum(eth)} V ⇒ I<sub>L</sub> = <b>${fNum(il)} A</b>`,
+            hpPrime: {
+              mode: "Modo Home",
+              steps: [
+                {
+                  label: "Calcular R_Th = R₁ ∥ R₂ e salvar em R",
+                  keys: ["(", String(r1), "x⁻¹", "+", String(r2), "x⁻¹", ")", "x⁻¹", "Shift", "EEX", "R", "ENTER"],
+                  input: `(${r1}^-1+${r2}^-1)^-1▶R`,
+                  output: `${rth}`
+                },
+                {
+                  label: "Calcular E_Th e dividir por (R + R_L) em 1 linha",
+                  keys: ["(", String(e1), "×", String(r2), "÷", "(", String(r1), "+", String(r2), ")", ")", "÷", "(", "R", "+", String(rl), ")", "ENTER"],
+                  input: `(${e1}*${r2}/(${r1}+${r2}))/(R+${rl})`,
+                  output: `${rnd2(il)}`
+                }
+              ]
+            }
           };
         }
       },
@@ -1128,7 +1693,23 @@
               `Forma polar: |Z| = √(${tri.r}² + ${Math.abs(xNet)}²) = <b>${tri.z} Ω</b>, φ = <b>${H.n(zAng)}°</b>`,
               `İ = ${H.frac(`${vMag}∠${H.n(vAng)}°`, `${tri.z}∠${H.n(zAng)}°`)} = <b>${iMag}∠${H.n(iAng)}° A</b>`
             ],
-            finalHtml: `İ = <b>${iMag}∠${H.n(iAng)}° A</b>`
+            finalHtml: `İ = <b>${iMag}∠${H.n(iAng)}° A</b>`,
+            hpPrime: {
+              mode: "Modo Home (Degrees)",
+              steps: [
+                {
+                  label: "Dividir V̇ por Z = R + (X_L − X_C)*i",
+                  keys: ["(", String(vMag), ",", "Shift", "×", String(vAng), ")", "÷", "(", String(tri.r), "+", "(", String(xl), "-", String(xc), ")", "Shift", "2", ")", "ENTER"],
+                  input: `(${vMag}, ∠${vAng})/(${tri.r}+(${xl}-${xc})*i)`,
+                  output: `${rnd2(iMag * Math.cos((iAng * Math.PI) / 180))}${iMag * Math.sin((iAng * Math.PI) / 180) >= 0 ? "+" : ""}${rnd2(iMag * Math.sin((iAng * Math.PI) / 180))}*i`
+                },
+                {
+                  label: "Alternar para Polar no histórico",
+                  keys: ["↑", "Shift", "×"],
+                  output: `(${iMag}, ∠${rnd2(iAng)})`
+                }
+              ]
+            }
           };
         }
       },
@@ -1160,7 +1741,23 @@
               `Admitância total: Y<sub>T</sub> = ${fRect(yC, "S", 3)} = ${fPol(yC, "S")}`,
               `Corrente total: İ<sub>T</sub> = ${v}∠0° · Y<sub>T</sub> = ${fPol(iTot, "A")}`
             ],
-            finalHtml: `İ<sub>T</sub> = ${fPol(iTot, "A")} &nbsp;(${fRect(iTot, "A")})`
+            finalHtml: `İ<sub>T</sub> = ${fPol(iTot, "A")} &nbsp;(${fRect(iTot, "A")})`,
+            hpPrime: {
+              mode: "Modo Home (Degrees)",
+              steps: [
+                {
+                  label: "Somar admitâncias Y = 1/R + 1/(XL·i) + ... e multiplicar por V̇",
+                  keys: ["(", String(v), ",", "Shift", "×", "0", ")", "×", "(", "1/R - i/XL ...", ")", "ENTER"],
+                  input: k.xc ? `${v}*(1/${k.r}-i/${k.xl}+i/${k.xc})` : `${v}*(1/${k.r}-i/${k.xl})`,
+                  output: `${rnd2(iTot.re)}${iTot.im >= 0 ? "+" : ""}${rnd2(iTot.im)}*i`
+                },
+                {
+                  label: "Alternar para Polar",
+                  keys: ["↑", "Shift", "×"],
+                  output: `(${rnd2(C.mag(iTot))}, ∠${rnd2(C.deg(iTot))})`
+                }
+              ]
+            }
           };
         }
       },
@@ -1187,7 +1784,23 @@
               `Potência complexa: Ṡ = (${vMag}∠${H.n(vAng)}°) · (${iMag}∠${H.n(-iAng)}°) = <b>${fNum(C.mag(S))}∠${fNum(C.deg(S))}° VA</b>`,
               `Componentes: P = ${fNum(S.re)} W, Q = ${fNum(S.im)} VAr (${S.im >= 0 ? "indutivo" : "capacitivo"}), FP = ${fNum(Math.cos((phi * Math.PI) / 180), 3)}`
             ],
-            finalHtml: `Ṡ = <b>${fNum(C.mag(S))}∠${fNum(C.deg(S))}° VA</b> &nbsp;(${fRect(S, "VA")})`
+            finalHtml: `Ṡ = <b>${fNum(C.mag(S))}∠${fNum(C.deg(S))}° VA</b> &nbsp;(${fRect(S, "VA")})`,
+            hpPrime: {
+              mode: "Modo Home (Degrees)",
+              steps: [
+                {
+                  label: "Multiplicar V̇ por CONJ(İ) usando Toolbox → Math → Complex → CONJ",
+                  keys: ["(", String(vMag), ",", "Shift", "×", String(vAng), ")", "×", "Toolbox", "CONJ", "(", String(iMag), ",", "Shift", "×", String(iAng), ")", "ENTER"],
+                  input: `(${vMag}, ∠${vAng})*CONJ((${iMag}, ∠${iAng}))`,
+                  output: `${rnd2(S.re)}${S.im >= 0 ? "+" : ""}${rnd2(S.im)}*i`
+                },
+                {
+                  label: "Alternar para Polar no histórico",
+                  keys: ["↑", "Shift", "×"],
+                  output: `(${rnd2(C.mag(S))}, ∠${rnd2(C.deg(S))})`
+                }
+              ]
+            }
           };
         }
       },
@@ -1218,7 +1831,24 @@
               `Reativo final: Q₂ = ${pKw}·tan(φ₂) = <b>${fNum(q2 / 1000)} kVAr</b>`,
               `Banco capacitivo: Q<sub>cap</sub> = ${fNum(q1 / 1000)} − ${fNum(q2 / 1000)} = <b>${fNum(qCap)} kVAr</b> &nbsp;(C ≈ ${fNum(cUf, 1)} µF)`
             ],
-            finalHtml: `Q<sub>cap</sub> = <b>${fNum(qCap)} kVAr</b> &nbsp;(C ≈ ${fNum(cUf, 1)} µF)`
+            finalHtml: `Q<sub>cap</sub> = <b>${fNum(qCap)} kVAr</b> &nbsp;(C ≈ ${fNum(cUf, 1)} µF)`,
+            hpPrime: {
+              mode: "Modo Home (Angle: Degrees)",
+              steps: [
+                {
+                  label: "Calcular Q_cap direto em kVAr com TAN(ACOS(fp))",
+                  keys: [String(pKw), "×", "(TAN(ACOS(", String(fp1), "))-TAN(ACOS(", String(fp2), ")))", "ENTER"],
+                  input: `${pKw}*(TAN(ACOS(${fp1}))-TAN(ACOS(${fp2})))`,
+                  output: `${rnd2(qCap)}`
+                },
+                {
+                  label: "Se quiser também o capacitor C em µF (220 V / 60 Hz):",
+                  keys: ["Ans*1E3/(2*π*60*220^2)*1E6", "ENTER"],
+                  input: `(Ans*1E3/(2*π*60*220^2))*1E6`,
+                  output: `${rnd2(cUf)} µF`
+                }
+              ]
+            }
           };
         }
       },
@@ -1255,7 +1885,23 @@
               `Fator de potência da impedância: cos(${fNum(z.ang)}°) = ${z.r}/${z.m} = <b>${fNum(z.fp)}</b>`,
               `Potência trifásica: P<sub>3φ</sub> = √3 · ${vl} · ${fNum(iL)} · ${fNum(z.fp)} = <b>${fNum(p3, 1)} W</b>`
             ],
-            finalHtml: `P<sub>3φ</sub> = <b>${fNum(p3, 1)} W</b>`
+            finalHtml: `P<sub>3φ</sub> = <b>${fNum(p3, 1)} W</b>`,
+            hpPrime: {
+              mode: "Modo Home (Degrees)",
+              steps: [
+                {
+                  label: isY
+                    ? `Calcular I_L = (V_L / √3) / |Z| e multiplicar por √3 · V_L · cos(φ)`
+                    : `Calcular I_F = V_L / |Z|, I_L = √3·I_F e depois P_3φ`,
+                  keys: ["Shift", "x²", "3", "×", String(vl), "×", "IL", "×", "COS", "(", String(z.ang), ")", "ENTER"],
+                  input: isY
+                    ? `3*((${vl}/√(3))*CONJ((${vl}/√(3))/(${z.r}+${z.x}*i)))`
+                    : `3*(${vl}*CONJ(${vl}/(${z.r}+${z.x}*i)))`,
+                  output: `${rnd2(p3)}+${rnd2(p3 * (z.x / z.r))}*i`,
+                  note: "A parte real (RE) é P_3φ e a parte imaginária (IM) já te dá Q_3φ!"
+                }
+              ]
+            }
           };
         }
       }
