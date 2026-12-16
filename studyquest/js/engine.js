@@ -129,12 +129,16 @@ window.SQ = (function () {
   // ------------------------------------------------------------------------
   // CORREÇÃO DE RESPOSTAS DIGITADAS (aceita 3√6, sqrt(54), 1/2, 7.35, vetores)
   // ------------------------------------------------------------------------
+  function stripTrailingUnit(s) {
+    return s.replace(/(?<=\d|\)|°)(?:u\.?[avc]\.?|rad\/s|kvar|mvar|var|kva|mva|va|kw|mw|ms|mv|kv|ma|ka|kohms?|ohms?|k[ωΩ]|[uµμnp]f|mf|mh|hz|[ωΩvwasfh]|graus|°)+$/i, "");
+  }
+
   function parseScalar(raw) {
     if (raw === undefined || raw === null) return NaN;
     let s = String(raw).trim().toLowerCase()
       .replace(/−/g, "-").replace(/×/g, "*").replace(/·/g, "*").replace(/\s+/g, "")
-      .replace(/raiz/g, "√").replace(/sqrt/g, "√")
-      .replace(/graus|°|u\.?[avc]\.?$/g, "");
+      .replace(/raiz/g, "√").replace(/sqrt/g, "√");
+    s = stripTrailingUnit(s).replace(/graus|°|u\.?[avc]\.?$/g, "");
     if (!s) return NaN;
     s = s.replace(/,/g, ".");
     // √(expr) -> Math.sqrt(expr) e √num -> Math.sqrt(num), sem engolir ')' externo!
@@ -148,6 +152,51 @@ window.SQ = (function () {
     } catch (e) {
       return NaN;
     }
+  }
+
+  function parsePhasor(raw) {
+    if (raw === undefined || raw === null) return null;
+    let s = String(raw).trim()
+      .replace(/−/g, "-").replace(/,/g, ".").replace(/\s+/g, "")
+      .replace(/\/_/g, "∠");
+    if (!s) return null;
+    // Remove unidade elétrica apenas do final (ex.: V, mA, kVA, Ω, S, mS)
+    s = stripTrailingUnit(s.replace(/graus|°$/i, ""));
+    if (!s) return null;
+    // Remove parênteses externos opcionais ex.: (3+j4)
+    if (s.startsWith("(") && s.endsWith(")")) s = s.slice(1, -1);
+
+    // 1) Forma polar: mag ∠ ang | mag < ang | mag @ ang | mag | ang
+    const polarMatch = s.match(/^(.+?)[∠<@|](.+)$/);
+    if (polarMatch) {
+      const mag = parseScalar(polarMatch[1]);
+      const deg = parseScalar(polarMatch[2]);
+      if (isNaN(mag) || isNaN(deg)) return null;
+      return mag < 0 ? { mag: -mag, deg: deg + 180 } : { mag, deg };
+    }
+
+    // 2) Forma retangular: a + jb, a - bj, jX, -jX, ou real puro
+    if (/[ji]/i.test(s)) {
+      let rest = s;
+      let im = 0, foundIm = false;
+      // j antes do número (ex.: +j4, -j12.5, j) ou número antes de j/i (ex.: +4j, -12i)
+      rest = rest.replace(/([+-]?)(?:([ji])(\d+(?:\.\d+)?|\.\d+)?|(\d+(?:\.\d+)?|\.\d+)([ji]))/gi, (_, sign, jiBefore, numAfter, numBefore, jiAfter) => {
+        foundIm = true;
+        const sgn = sign === "-" ? -1 : 1;
+        const num = numAfter ?? numBefore;
+        im += sgn * (num ? parseFloat(num) : 1);
+        return "";
+      });
+      if (!foundIm) return null;
+      const re = rest ? parseScalar(rest) : 0;
+      if (isNaN(re) || isNaN(im)) return null;
+      return { mag: Math.hypot(re, im), deg: (Math.atan2(im, re) * 180) / Math.PI };
+    }
+
+    // 3) Real puro (ângulo 0° ou 180°)
+    const realVal = parseScalar(s);
+    if (isNaN(realVal)) return null;
+    return realVal < 0 ? { mag: -realVal, deg: 180 } : { mag: realVal, deg: 0 };
   }
 
   function parseVector(raw) {
@@ -173,13 +222,27 @@ window.SQ = (function () {
     return nums.some(isNaN) ? null : nums;
   }
 
-  // answer: { type: "scalar"|"vector"|"choice"|"text", values: [...], anySign, tol }
+  // answer: { type: "scalar"|"vector"|"phasor"|"choice"|"text", values: [...], anySign, tol }
   function checkAnswer(answer, raw) {
     const tol = answer.tol ?? 0.011;
     if (answer.type === "scalar") {
       const x = parseScalar(raw);
       if (isNaN(x)) return { ok: false, parsed: false };
       return { ok: answer.values.some(v => Math.abs(v - x) <= tol * Math.max(1, Math.abs(v))), parsed: true };
+    }
+    if (answer.type === "phasor") {
+      const p = parsePhasor(raw);
+      if (!p) return { ok: false, parsed: false };
+      const targets = answer.values || [{ mag: answer.mag, deg: answer.deg }];
+      const magTol = answer.magTol ?? 0.025;
+      const degTol = answer.degTol ?? 0.75;
+      const ok = targets.some(t => {
+        const magOk = Math.abs(p.mag - t.mag) <= magTol * Math.max(1, Math.abs(t.mag));
+        if (Math.abs(t.mag) < 1e-9) return magOk;
+        const diffDeg = Math.abs(((((p.deg - t.deg + 180) % 360) + 360) % 360) - 180);
+        return magOk && diffDeg <= degTol;
+      });
+      return { ok, parsed: true };
     }
     if (answer.type === "vector") {
       const rawVec = parseVector(raw);
@@ -511,6 +574,7 @@ window.SQ = (function () {
         </div>` : item.answer ? `
         <div class="row" style="margin-top:12px">
           <input class="input" placeholder="${item.answerHint || "Sua resposta"}" />
+          ${item.answer.type === "phasor" ? `<button type="button" class="btn small" data-insert-angle title="Inserir símbolo de ângulo (∠)">∠</button>` : ""}
           <button class="btn primary" data-a="check">Conferir</button>
           ${item.hints && item.hints.length ? `<button class="btn" data-a="hint">💡 Dica</button>` : ""}
           <button class="btn" data-a="step">👣 Próximo passo</button>
@@ -549,6 +613,15 @@ window.SQ = (function () {
       if (chip) { chip.className = "chip green"; chip.textContent = "✓ resolvido"; }
       if (opts.onSolved) opts.onSolved(usedHelp, label);
     };
+
+    wrap.querySelectorAll("[data-insert-angle]").forEach(aBtn => aBtn.addEventListener("click", () => {
+      if (!input) return;
+      const pos = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? pos;
+      input.value = input.value.slice(0, pos) + "∠" + input.value.slice(end);
+      input.focus();
+      input.setSelectionRange(pos + 1, pos + 1);
+    }));
 
     wrap.querySelectorAll("[data-choice]").forEach(cBtn => cBtn.addEventListener("click", () => {
       const res = checkAnswer(item.answer, cBtn.dataset.choice);
@@ -722,7 +795,10 @@ window.SQ = (function () {
              <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px">
                ${q.answer.options.map((op, oi) => `<button class="btn sim-choice" style="text-align:left" data-oi="${oi}">${op}</button>`).join("")}
              </div>`
-          : `<input class="input sim-ans" data-i="${i}" placeholder="${q.answerHint || "Sua resposta"}" />`;
+          : `<div class="row" style="gap:6px">
+               <input class="input sim-ans" data-i="${i}" placeholder="${q.answerHint || "Sua resposta"}" />
+               ${q.answer && q.answer.type === "phasor" ? `<button type="button" class="btn small sim-angle" title="Inserir símbolo de ângulo (∠)">∠</button>` : ""}
+             </div>`;
         el.innerHTML = `
           <div class="spread"><b>Questão ${i + 1}</b><span class="chip amber">${q.points} pt</span></div>
           <div style="margin:8px 0">${q.promptHtml}</div>
@@ -735,6 +811,15 @@ window.SQ = (function () {
           el.querySelector(".sim-ans").value = cb.dataset.oi;
           el.querySelectorAll(".sim-choice").forEach(x => x.classList.remove("primary"));
           cb.classList.add("primary");
+        }));
+        el.querySelectorAll(".sim-angle").forEach(ab => ab.addEventListener("click", () => {
+          const inp = el.querySelector(".sim-ans");
+          if (!inp || inp.disabled) return;
+          const pos = inp.selectionStart ?? inp.value.length;
+          const end = inp.selectionEnd ?? pos;
+          inp.value = inp.value.slice(0, pos) + "∠" + inp.value.slice(end);
+          inp.focus();
+          inp.setSelectionRange(pos + 1, pos + 1);
         }));
         box.appendChild(el);
       });
@@ -980,7 +1065,7 @@ window.SQ = (function () {
     registerSubject: s => subjects.push(s),
     start,
     M, H, STEPS,
-    checkAnswer, parseScalar, parseVector
+    checkAnswer, parseScalar, parseVector, parsePhasor
   };
 })();
 
